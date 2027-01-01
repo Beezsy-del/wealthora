@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {appendFileSync,readFileSync} from 'node:fs';
 import {decodeBatch} from './resale-batch.mjs';
 import {indexPage} from './market.mjs';
 import {openStore} from './store.mjs';
@@ -10,6 +10,10 @@ try{
   for(const {feed,checked,rows} of groups)await indexPage(db,feed,rows,checked);
   for(const source of ['TechEnclave','Sparexo']){
     const count=groups.filter(g=>g.feed.source===source).reduce((n,g)=>n+g.rows.length,0);
+    if(process.env.GITHUB_STEP_SUMMARY){
+      const result=count?count+' current prices prepared':'No current matches. Prior prices retain their expiry.';
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY,'- **'+source+'** — '+result+'\n');
+    }
     console.log(count?source+' prices: '+count:'::warning::No matches from '+source+'. Prior prices retain their expiry.');
   }
 }finally{db.close()}

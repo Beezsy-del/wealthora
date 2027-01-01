@@ -24,5 +24,5 @@ export default async function handler(req,res){
 // Give both hosts a turn early, even if a guide is slow.
 export function collectHosted(request=fetch){
   const feeds=[resaleFeeds.at(-1),...resaleFeeds.slice(0,-1)];
-  return collect(feed=>readResale(feed,request,4000),undefined,feeds);
+  return collect(feed=>readResale(feed,request,4000),undefined,feeds,Date.now()+44000);
 }
