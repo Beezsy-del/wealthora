@@ -44,39 +44,47 @@ def fit(entries):
 
 
 def metrics(entries, predictions):
-    errors = [abs(b - round(float(p))) for (_, b, _), p in zip(entries, predictions, strict=True)]
+    pairs = [(b, float(p)) for (_, b, _), p in zip(entries, predictions, strict=True)]
+    # Use nearest band (ties to even) for hits and report raw distance as well.
+    errors = [abs(b - round(p)) for b, p in pairs]
     return dict(meanAbsoluteBandError=round(mean(errors), 3),
+                unroundedMeanAbsoluteBandError=round(mean(abs(b-p) for b, p in pairs), 3),
                 exact=sum(e == 0 for e in errors), withinOne=sum(e <= 1 for e in errors))
 
 
-past = rows(data['periods'][0], '2024')
-later = rows(data['periods'][1], 'H1 2025')
-# Forward test before refitting. This measures accuracy on published rankings,
-# not on all sellers or on unseen individual payouts.
-predicted = fit(past).predict([features(m, t) for m, _, t in later])
-fallback = median(b for _, b, _ in past)
-baseline = [median([b for n, b, _ in past if m == n] or [fallback]) for m, _, _ in later]
-report = dict(source=data['source'], target=data['target'], algorithm='CatBoost 1.2.10',
-              trainPeriod='2024', testPeriod='H1 2025', trainEntries=len(past),
-              testEntries=len(later), model=metrics(later, predicted),
-              previousModelMedian=metrics(later, baseline),
-              constantMedian=metrics(later, [fallback]*len(later)),
-              refitEntries=len(past+later), distinctModels=len({m for m, _, _ in past+later}),
-              individualPayments=0, servePredictions=False)
-print(report)
-final = fit(past+later)
-out = root.parent / 'imports'
-out.mkdir(exist_ok=True)
-final.save_model(str(out / 'buyback-bands.cbm'))
-# Commit a portable offline model, excluding per-run IDs, timestamps and paths.
-portable = root.parent / 'models' / 'offline-buyback.json'
-final.save_model(str(out / 'buyback-bands.json'), format='json')
-artifact = json.loads((out / 'buyback-bands.json').read_text())
-artifact.pop('model_info')
-portable.write_text(json.dumps(artifact, separators=(',', ':'))+'\n')
-loaded = CatBoostRegressor().load_model(str(portable), format='json')
-samples = [features(m, t) for m, _, t in past+later]
-if not all(isclose(a, b, abs_tol=1e-9) for a, b in zip(
-        final.predict(samples), loaded.predict(samples), strict=True)):
-    raise ValueError('Portable model predictions changed on reload')
-(root / 'buyback-evaluation.json').write_text(json.dumps(report, indent=2)+'\n')
+def main():
+    past = rows(data['periods'][0], '2024')
+    later = rows(data['periods'][1], 'H1 2025')
+    # Forward test before refitting. This measures accuracy on published rankings,
+    # not on all sellers or on unseen individual payouts.
+    predicted = fit(past).predict([features(m, t) for m, _, t in later])
+    fallback = median(b for _, b, _ in past)
+    baseline = [median([b for n, b, _ in past if m == n] or [fallback]) for m, _, _ in later]
+    report = dict(source=data['source'], target=data['target'], algorithm='CatBoost 1.2.10',
+                  trainPeriod='2024', testPeriod='H1 2025', trainEntries=len(past),
+                  testEntries=len(later), model=metrics(later, predicted),
+                  previousModelMedian=metrics(later, baseline),
+                  constantMedian=metrics(later, [fallback]*len(later)),
+                  refitEntries=len(past+later), distinctModels=len({m for m, _, _ in past+later}),
+                  individualPayments=0, servePredictions=False)
+    print(report)
+    final = fit(past+later)
+    out = root.parent / 'imports'
+    out.mkdir(exist_ok=True)
+    final.save_model(str(out / 'buyback-bands.cbm'))
+    # Commit a portable offline model, excluding per-run IDs, timestamps and paths.
+    portable = root.parent / 'models' / 'offline-buyback.json'
+    final.save_model(str(out / 'buyback-bands.json'), format='json')
+    artifact = json.loads((out / 'buyback-bands.json').read_text())
+    artifact.pop('model_info')
+    portable.write_text(json.dumps(artifact, separators=(',', ':'))+'\n')
+    loaded = CatBoostRegressor().load_model(str(portable), format='json')
+    samples = [features(m, t) for m, _, t in past+later]
+    if not all(isclose(a, b, abs_tol=1e-9) for a, b in zip(
+            final.predict(samples), loaded.predict(samples), strict=True)):
+        raise ValueError('Portable model predictions changed on reload')
+    (root / 'buyback-evaluation.json').write_text(json.dumps(report, indent=2)+'\n')
+
+
+if __name__ == '__main__':
+    main()

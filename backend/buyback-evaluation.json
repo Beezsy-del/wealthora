@@ -8,16 +8,19 @@
   "testEntries": 21,
   "model": {
     "meanAbsoluteBandError": 1.619,
+    "unroundedMeanAbsoluteBandError": 1.629,
     "exact": 3,
     "withinOne": 11
   },
   "previousModelMedian": {
     "meanAbsoluteBandError": 1.714,
+    "unroundedMeanAbsoluteBandError": 1.714,
     "exact": 2,
     "withinOne": 8
   },
   "constantMedian": {
     "meanAbsoluteBandError": 1.714,
+    "unroundedMeanAbsoluteBandError": 1.714,
     "exact": 3,
     "withinOne": 9
   },
