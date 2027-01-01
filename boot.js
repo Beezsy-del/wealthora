@@ -4,7 +4,7 @@ if(themeSheet.sheet)themeSheet.media='all';
 else themeSheet.addEventListener('load',()=>{themeSheet.media='all'},{once:true});
 setTimeout(()=>{
   const cover=document.getElementById('boot');
-  if(!cover)return;
+  if(!cover||cover.classList.contains('ready'))return;
   const retry=document.createElement('button');
   retry.textContent='Reload page';
   retry.onclick=()=>location.reload();

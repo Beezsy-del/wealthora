@@ -639,7 +639,7 @@ body:has(dialog[open]) { overflow:hidden }
 }
 
 /* The selector stays usable while the two masked lines roll through. */
-#signal { position:absolute; inset:0; pointer-events:none }
+#signal { position:fixed; inset:0; z-index:80; pointer-events:none; overflow:hidden }
 .story .hero .line { display:block; color:inherit; overflow:clip; padding:.09em .06em .12em; margin:-.09em -.06em -.12em }
 .story .hero .lift { display:block; transition:none; color:inherit }
 .story .hero #objectName { color:var(--headline) }
