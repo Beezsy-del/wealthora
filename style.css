@@ -86,7 +86,7 @@ details { border-bottom: 1px solid var(--line); padding-bottom: 16px }
 summary { list-style: none; cursor: pointer; font-weight: 600; padding-block: 14px 6px; display: flex; justify-content: space-between; gap: 10px }
 summary::-webkit-details-marker { display: none }
 summary::after { content: "+"; font-size: 24px; line-height: 1; color: var(--action) }
-details[open] summary::after { content: "−" }
+details[open]>summary::after { content: "−" }
 footer { border-top: 1px solid var(--line); padding-block: 32px; font-size: 14px }
 
 /* Forms and feedback */
@@ -707,9 +707,6 @@ body:has(dialog[open]) { overflow:hidden }
 #next,#result {animation:none}
 #next {max-width:1180px;padding-top:8px}
 #next .back {color:var(--accent);margin-bottom:10px}
-.planHero {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(105deg,#fffdf7,var(--light));border-radius:36px;padding:34px 5%;min-height:310px;display:flex;align-items:center;justify-content:space-between}
-.planHero::before,.planHero::after {content:"";position:absolute;inset:-120% -17% -55% 64%;border-radius:50%;background:linear-gradient(135deg,var(--mid),var(--tone));transform:rotate(36deg);z-index:-1}
-.planHero::after {inset:27% -27% -173% 38%;transform:rotate(-23deg);background:linear-gradient(130deg,#fff7,var(--mid),var(--dark));border:1px solid #fffa}
 .planIntro {width:64%;z-index:1}
 #planModel {font-size:15px;font-weight:700;color:var(--accent);margin:0 0 10px}
 #prepare {font-size:clamp(46px,5.1vw,74px);line-height:.99;letter-spacing:-.078em;max-width:9.4em;color:var(--charcoal)}
@@ -775,13 +772,10 @@ body:has(dialog[open]) { overflow:hidden }
 @media(max-width:740px){
   .planGrid {display:block;margin-top:28px}
   #directory {margin-top:36px}
-  .planHero {border-radius:25px;padding:25px 5%;min-height:265px}
   .planIntro {width:100%}
   #planModel,#planSummary {font-size:14px;max-width:64%}
   #prepare {font-size:clamp(34px,8.6vw,52px);max-width:57%;line-height:1.02}
   #orbit {width:41%;position:absolute;right:2%;top:21%}
-  .planHero::before {inset:-30% -41% -19% 65%;transform:rotate(21deg)}
-  .planHero::after {inset:59% -44% -62% 50%}
   #next .button {font-size:15px;padding:12px 19px}
   .planHeading span {font-size:12px}
   #next .tasks label {padding:17px 0}
@@ -809,14 +803,10 @@ body:has(dialog[open]) { overflow:hidden }
 .valuation {display:grid;grid-template-columns:minmax(0, .91fr) minmax(0,1.09fr);gap:5.5%;align-items:start}
 .valueScene {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:510px;height:min(65svh,630px);padding:7% 7% 5%;border-radius:38px;background:linear-gradient(145deg,var(--light) 4%,var(--mid) 88%);color:var(--accent)}
 /* Keep the saturated ribbon behind the device, away from its captions. */
-.valueScene::before,.valueScene::after,.previewArc,#preview::after {
+.previewArc,#preview::after {
   --tone:color-mix(in srgb,var(--mid) 72%,#fff);
   --dark:var(--mid);
 }
-.valueScene::before,.valueScene::after {content:"";position:absolute;z-index:-2;inset:-14% -87% -65% 28%;border:1px solid #fffb;border-radius:50%;transform:rotate(39deg);background:linear-gradient(95deg,transparent,var(--tone) 58%);opacity:.8}
-.valueScene::after {inset:64% -81% -48% -30%;transform:rotate(-23deg);background:linear-gradient(160deg,var(--light),var(--tone) 55%,var(--dark));opacity:.74}
-#result[data-route=recycling] .valueScene::before {transform:translate(-25%,18%) rotate(68deg)}
-#result[data-route=recycling] .valueScene::after {transform:translate(-12%,-12%) rotate(-42deg)}
 .valueHeading {width:100%;z-index:1;color:var(--charcoal)}
 #resultName {margin:0;font-weight:700;line-height:1.08;font-size:clamp(25px,2.4vw,35px);letter-spacing:-.06em;color:var(--charcoal)}
 #summary {margin:6px 0 0;font-size:15px;line-height:1.38;font-weight:500}
@@ -829,7 +819,6 @@ body:has(dialog[open]) { overflow:hidden }
 .valueTools {align-self:center;min-width:0}
 #result h1 {font-size:clamp(45px,5.2vw,78px);line-height:.98;letter-spacing:-.077em;color:var(--charcoal)}
 #result h1 i {color:var(--headline);font-style:normal}
-#result .pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0 16px}
 .quoteChoice {position:relative;display:flex;align-items:flex-start;flex-direction:column;gap:7px;padding:20px 7%;text-align:left;border-radius:23px;border:1px solid #2121272b;background:#fffdf8;color:var(--charcoal);line-height:1.3}
 #resale {--accent:var(--cobalt);--light:#e6eeff}
 #recycling {--accent:#592bdf;--light:#eee8ff}
@@ -839,8 +828,6 @@ body:has(dialog[open]) { overflow:hidden }
 .quoteChoice .icon {width:19px;height:19px}
 .quoteChoice strong {font-size:clamp(25px,2.65vw,42px);letter-spacing:-.061em;line-height:1.1;margin:9px 0 1px}
 .quoteChoice small {font-size:14px;font-weight:400;opacity:.95}
-.quoteChoice.better b {position:absolute;right:7%;top:19px;font-size:12px;padding:4px 9px;margin:0;color:var(--accent);background:var(--light)}
-.quoteChoice[aria-pressed=true] {background:var(--accent);color:#fffefa;border-color:transparent;box-shadow:0 9px 20px #21212711}
 .quoteChoice:disabled {cursor:default;opacity:.68}
 #difference {color:var(--accent);font-size:16px;font-weight:600;letter-spacing:-.02em;line-height:1.38}
 #offer {border-color:#21212726;padding:3px 0 10px}
@@ -856,32 +843,10 @@ body:has(dialog[open]) { overflow:hidden }
 #reason {font-size:16px;margin:8px 0 23px;line-height:1.45}
 #result .button {background:#212127;padding:15px 24px;gap:24px;font-size:16px}
 #result .button:hover {background:var(--accent)}
-.quoteNotes {margin:30px 0 0}
-.quoteNotes details {border-color:#21212730}
-@media(min-width:801px){#result.unpriced .valueScene {min-height:360px;height:47svh}}
-@media(min-width:801px) and (max-width:1020px){
-  .valuation {grid-template-columns:40% minmax(0,1fr);gap:4%}
-  .quoteChoice.better b {position:static;margin-top:auto}
-}
 @media(max-width:800px){
-  .valuation {grid-template-columns:100%;gap:25px}
-  #result .valueScene {min-height:180px;height:auto;padding:24px 5%;border-radius:26px;align-items:flex-start;gap:18px}
-  .valueHeading {width:56%}
-  #resultName {font-size:clamp(22px,5vw,31px)}
-  #summary {font-size:14px}
-  .turntable {position:absolute;right:2%;width:42%;height:92%;top:4%}
-  .dial {width:min(91%,154px)}
-  #turnDevice {padding:6px 13px;font-size:13px}
-  #result h1 {font-size:clamp(37px,9.65vw,57px)}
-  #result .pair {margin:18px 0 15px;gap:9px}
-  .quoteChoice {border-radius:18px;padding:15px 8%;gap:6px}
-  .quoteChoice strong {font-size:clamp(20px,5.3vw,31px);margin:5px 0}
-  .quoteChoice small {font-size:13px}
-  .quoteChoice.better b {position:static;margin-top:auto}
   #difference,#reason,#result summary {font-size:15px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .valueScene::before,.valueScene::after {transition:transform .95s cubic-bezier(.24,.7,.22,1)}
   .quoteChoice {transition:color .28s,background .32s,transform .32s,box-shadow .32s}
   .quoteChoice:enabled:hover {transform:translateY(-3px)}
   .quoteChoice:enabled:active {transform:scale(.97)}
@@ -986,12 +951,8 @@ body:has(dialog[open]) { overflow:hidden }
 }
 
 /* Separate material grades from the whole-device comparison. */
-.heroActions,#partsStrip {display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.heroActions {display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 #heroMaterials,#resultMaterials {color:var(--dark);font-size:16px;letter-spacing:-.025em;padding:10px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-#partsStrip {background:linear-gradient(120deg,var(--light),#fffc);padding:23px 28px;border-radius:24px;margin-top:28px;justify-content:space-between}
-#partsStrip>div {flex:1 1 340px}
-#partsStrip h2 {margin:0;font-size:26px}
-#partsStrip p {margin:6px 0 0;line-height:1.44;font-size:16px;max-width:72ch}
 #materialsPanel {width:min(94vw,700px);max-height:91svh;font-size:15px;line-height:1.45}
 #materialsPanel::backdrop {background:#212127a3}
 .recoveryIntro {display:flex;gap:18px;margin:22px 0;align-items:center;padding:20px;border-radius:24px;background:linear-gradient(125deg,var(--light),color-mix(in srgb,var(--mid) 53%,white));color:var(--charcoal)}
@@ -1022,7 +983,6 @@ body:has(dialog[open]) { overflow:hidden }
 @media(max-width:799px){
   .heroActions {gap:8px 14px}
   #heroMaterials {font-size:14px}
-  #partsStrip {gap:6px;padding:19px 22px}
 }
 @media(max-width:520px){
   #heroMaterials {font-size:13px}
@@ -1048,8 +1008,6 @@ body:has(dialog[open]) { overflow:hidden }
 #result.boardOpen .valueScene {position:sticky;top:24px;height:min(83svh,710px)}
 #result.boardOpen #quoteDevice {height:100%;max-width:112%;filter:drop-shadow(6px 14px 10px #21212738)}
 #result.boardOpen .pair {margin:15px 0 9px;gap:9px}
-.boardOpen .quoteChoice {padding:11px 16px;gap:3px;border-radius:18px}
-.boardOpen .quoteChoice strong {font-size:23px;margin:0}
 .boardOpen .quoteChoice b,.boardOpen .quoteChoice small {display:none}
 #viewControls {position:relative;text-align:center;width:100%}
 #viewControls>div {border-radius:40px;padding:4px;background:#fff9;display:inline-flex}
@@ -1091,8 +1049,6 @@ body:has(dialog[open]) { overflow:hidden }
 @media(max-width:930px){#navMaterials{display:none}}
 #result.boardOpen .valueScene {overflow:clip}
 #result.boardOpen .valueHeading {width:100%}
-#result.boardOpen #partsStrip h2 {display:none}
-#result.boardOpen #partsStrip p {margin:0}
 #result.boardOpen #boardRoute {flex-wrap:wrap}
 #result.boardOpen #netValue {overflow-wrap:anywhere}
 @media(max-width:380px){#boardRoute:after{display:none}#boardRoute strong{font-size:12px}}
@@ -1116,8 +1072,6 @@ body:has(dialog[open]) { overflow:hidden }
 #metalChoices.wireView{grid-template-columns:1fr 1fr}
 @media(max-width:420px){#metalChoices.perGram{grid-template-columns:1fr 1fr}}
 #eraseHelp #eraseSource+p {margin:8px 0 0}
-#result.boardOpen #partsStrip {background:transparent;padding:0;justify-content:flex-end;margin:10px 0}
-#result.boardOpen #partsStrip>div {display:none}
 
 /* Carry the selected device and the chosen route through the three screens. */
 .marketCity,#heroMaterials,#progress ol,#progress li{display:flex;align-items:center}
@@ -1147,8 +1101,6 @@ body:has(dialog[open]) { overflow:hidden }
 #progress li[aria-current],#progress li.done {color:var(--dark);font-weight:650}
 #progress li[aria-current]:after {background:var(--dark);color:#fff;border-color:transparent}
 #progress li.done:after {content:'✓';background:var(--light);border-color:transparent}
-#chooseRoute {font-size:16px;color:#494951;margin:14px 0 0;line-height:1.4}
-#result #chooseRoute:not([hidden])+.pair {margin-top:16px}
 #planEstimate {font-size:18px;color:var(--accent);font-weight:600;line-height:1.3;margin:16px 0 0;letter-spacing:-.025em}
 #planEstimate:not([hidden])+#planSummary{margin-top:5px}
 #buyerGuide{border-radius:24px;padding:28px;background:linear-gradient(140deg,var(--light),#fffdf7);align-self:start}
@@ -1185,8 +1137,6 @@ body:has(dialog[open]) { overflow:hidden }
 #device #boardIntent {border:0;padding:2px 0;background:none;justify-content:flex-start;color:var(--accent);font-size:15px}
 #device #boardIntent:after {order:-1;margin:0;content:"";width:36px;height:22px;border-radius:16px;background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px),#a7a7b2}
 #device #boardIntent[aria-pressed=true]:after {background:radial-gradient(circle at 25px 50%,white 7px,transparent 8px),var(--accent)}
-#partsStrip:not([hidden]) {background:none;border-radius:0;padding:14px 0 0;border-top:1px solid #21212722}
-#partsStrip p {font-size:15px;margin:0}
 #device #boardIntent span {color:#666673}
 #result #partsStrip #resultMaterials {padding:5px 0;font-size:15px}
 @media(max-width:350px),(min-width:800px) and (max-width:1000px){
@@ -1198,15 +1148,9 @@ body:has(dialog[open]) { overflow:hidden }
 @media(prefers-reduced-motion:reduce){#picker button {transition:none}}
 
 /* Guided handover */
-#next .planGrid{display:grid;grid-template-columns: .92fr 1.08fr;gap:22px;margin:12px 0 18px;align-items:start}
-#next .planHero{flex-direction:column;text-align:center;padding:40px 5% 24px;min-height:535px;justify-content:center;gap:20px}
-#next .planHero:before{inset:39% -50% -110% 28%}
-#next .planHero:after{inset:64% -50% -112% -30%}
 #next .planIntro{width:100%}
 #next #prepare{font-size:clamp(38px,4.1vw,60px);margin:auto}
 #next #planSummary{margin:8px auto 0;font-size:16px}
-#next #orbit{width:min(72%,290px)}
-#planDesk{min-width:0;background:#fffefa;border-radius:34px;padding:clamp(20px,3vw,40px);min-height:535px}
 #planSwitch,#taskRail,#taskActions{display:flex;align-items:center}
 #planSwitch{background:#f2f0ee;padding:5px;border-radius:40px}
 #planSwitch button{flex:1;justify-content:center;font-size:16px;min-height:44px;border-radius:32px;color:#494951}
@@ -1237,15 +1181,9 @@ body:has(dialog[open]) { overflow:hidden }
 #next.risk #planDesk{min-height:0}
 #next.risk #batteryText{font-size:19px}
 @media(max-width:900px){
- #next .planGrid{grid-template-columns:1fr;gap:14px}
- #next .planHero{text-align:left;min-height:180px;padding:24px 5%;align-items:start}
  #next #prepare,#next #planSummary{margin-left:0;max-width:62%}
  #next #prepare{font-size:clamp(30px,7vw,43px)}
  #next #planModel,#next #planEstimate{max-width:62%;font-size:14px;margin-top:7px}
- #next #orbit{position:absolute;width:min(39%,195px);right:1%;top:50%;transform:translateY(-50%)}
- #next .planHero:before{inset:-18% -50% -35% 64%}
- #next .planHero:after{inset:63% -44% -60% 48%}
- #planDesk{border-radius:24px;min-height:0}
  #planSwitch button{font-size:14px;padding:0 5px}
  #next .taskRow p{font-size:16px}
  #next .tasks{min-height:0}
@@ -1276,7 +1214,7 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
 }
 #device select,#rates select {background-color:var(--surface)}
 #device select:hover,#rates select:hover{border-color:var(--accent)}
-#next #planDesk,.quoteChoice,.valueScene,#previewStage{box-shadow:var(--shadow-soft)}
+#previewStage{box-shadow:var(--shadow-soft)}
 #planEstimate,.quoteChoice strong,#taskCount,.rate strong {font-variant-numeric:tabular-nums}
 :is(#priceBasis,#quoteEvidence) {border:0;background:var(--soft-fill);border-radius:var(--control-radius);padding:0 16px;margin:12px 0 0}
 :is(#priceBasis,#quoteEvidence) summary {padding:13px 0;color:var(--accent);font-weight:600}
@@ -1375,3 +1313,119 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
  #doorTimes button:active{transform:scale(.96)}
 }
 #doorstep:has([aria-invalid=true]) #pinResult{color:#a53519}
+
+/* The results and handover share the home stage. Keep the reading column clear. */
+#journeyWaves {
+  position:fixed;inset:0;width:100%;height:100svh;z-index:-1;pointer-events:none;
+  mask-image:linear-gradient(to right,transparent 44%,#000 69%),linear-gradient(#0002,#000 25%);
+  mask-composite:intersect;
+}
+body:has(#journeyWaves) footer {margin-inline:5.5%;max-width:45vw}
+#result,#next {width:min(89%,1580px);max-width:none;padding-top:clamp(0px,1vh,12px)}
+#result .valuation,#next .planGrid {display:grid;grid-template-columns:49% 47%;gap:4%;margin:0;align-items:start}
+#result .valueTools,#next #planDesk {grid-area:1/1;min-width:0;min-height:0;box-shadow:none;border:0;padding:0;background:none}
+#result .valueScene,#next .planHero {
+  grid-area:1/2;flex-direction:column;position:sticky;top:12svh;display:flex;align-items:center;justify-content:center;
+  min-width:0;min-height:0;height:min(73svh,740px);padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;
+}
+#result .turntable {position:relative;right:auto;top:auto;width:100%;min-height:0}
+#result .dial {width:min(95%,53svh);opacity:.62}
+#result #quoteDevice {width:116%;height:125%;max-width:116%;pointer-events:none}
+#result #turnDevice {background:var(--charcoal);color:white;min-height:42px;padding:8px 18px}
+#result #turnDevice:hover {background:var(--accent)}
+#next #orbit {position:relative;inset:auto;transform:none;width:min(94%,59svh);background:none;box-shadow:none}
+#orbit svg {stroke:#ffffffa8;stroke-width:1}
+#orbitFill {stroke-width:2.5}
+#orbit canvas {width:126%;pointer-events:none}
+#result .back,#next .back {margin:0 0 18px;color:var(--accent);font-size:16px;min-height:32px}
+#result h1,#next #prepare {font-size:clamp(42px,5.5vw,94px);letter-spacing:-.075em;line-height:1;max-width:none;margin:12px 0 24px}
+#valueTitle span,#prepare span {color:var(--headline)}
+#next #prepare::after {content:'.';color:var(--headline)}
+#resultName,#next #planModel {font-weight:600;font-size:18px;letter-spacing:-.025em;color:var(--accent);margin:0;max-width:none;overflow-wrap:anywhere}
+#result .valueHeading {width:100%}
+#summary,#next #planEstimate {margin:5px 0 0;font-size:15px;color:var(--body);max-width:none;font-weight:450}
+#result .pair,#result.boardOpen .pair {display:block;margin:0}
+#result .quoteChoice,#result #boardRoute {
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;
+  width:100%;background:none;box-shadow:none;border:0;border-top:1px solid var(--edge);border-radius:0;
+  padding:16px 0;margin:0;color:var(--charcoal);text-align:left;position:relative;
+}
+#result .quoteChoice span,#result #boardRoute span {font-size:clamp(18px,1.65vw,26px);letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+#result .quoteChoice strong,#result #boardRoute strong {font-size:clamp(22px,2.4vw,42px);line-height:1.12;font-weight:650;letter-spacing:-.055em;grid-area:1/2/3/3;margin:0;text-align:right}
+#result .quoteChoice small {font-size:14px;grid-column:1;font-weight:450;color:var(--body);padding-left:29px;opacity:1}
+#result .quoteChoice b {display:none}
+#result :is(.quoteChoice,#boardRoute):is(:hover,[aria-pressed=true]) {color:var(--accent)}
+#result :is(.quoteChoice,#boardRoute)::before {content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;z-index:1}
+#result :is(.quoteChoice,#boardRoute)[aria-pressed=true]::before {transform:scaleX(1)}
+#result .quoteChoice[aria-pressed=true] .icon {display:none}
+#result .quoteChoice[aria-pressed=true] span::before {content:"✓";width:19px}
+#result #boardRoute {border-bottom:1px solid var(--edge)}
+#result #boardRoute:after {display:none}
+#result #boardRoute span:before {content:"+";font-size:24px;line-height:1;width:19px;text-align:center}
+#result #boardRoute[aria-pressed=true] span:before {content:"−"}
+#result #boardRoute strong {font-size:17px;font-weight:550;letter-spacing:-.025em}
+#result #difference {margin:18px 0;font-size:16px;color:var(--body)}
+#result #pricingDetails #advice {font-size:20px;margin:8px 0}
+#result #pricingDetails>details {margin-left:14px}
+#result #pricingDetails>details summary {font-weight:500}
+#result #viewHint {color:var(--charcoal);background:var(--paper);border-radius:20px;padding:6px 10px;width:fit-content;margin:8px auto}
+#result #planAction {margin-top:6px;min-height:54px;font-size:17px}
+.morePrices {margin-top:28px}
+#result .morePrices details,#result #partsStrip:not([hidden]) {border:0;border-top:1px solid var(--edge);margin:0;padding:0;border-radius:0;background:none}
+#result .morePrices summary,#result #partsStrip #resultMaterials {padding:13px 0;font-size:15px;color:var(--charcoal)}
+#result .quoteNotes {margin:0}
+#result #metalChoices button,#result .settlement,#next :is(#boardPlan,#buyerGuide,#doorSaved,#scrapQuote) {border-radius:0;box-shadow:none;background:none;padding:14px 0;border:none;border-bottom:1px solid var(--edge)}
+#result #metalChoices button[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+#next #planSwitch {background:none;border-bottom:1px solid var(--edge);border-radius:0;padding:0;gap:clamp(14px,2vw,36px)}
+#next #planSwitch button {flex:0 1 auto;min-height:48px;padding:0;font-size:clamp(15px,1.35vw,21px);background:none;border-radius:0;letter-spacing:-.025em}
+#next #planSwitch [aria-pressed=true] {color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+#next #planSummary:not(:empty) {margin:8px 0;color:var(--accent);font-weight:600}
+#next #planSummary:empty {display:none}
+#next #taskCount {background:none;padding:0;color:var(--body);font-weight:500}
+#next .tasks {min-height:0;margin:12px 0}
+#next .taskRow h2,#doorstep h2 {font-size:clamp(28px,2.65vw,43px);letter-spacing:-.055em}
+#next .taskRow p {margin:12px 0;font-size:clamp(16px,1.3vw,20px);line-height:1.45}
+#next #taskActions button:not(.button){background:transparent;border:1px solid var(--edge)}
+#next #planFoot {width:49%;margin:26px 0 12px;padding:16px 0;gap:12px;border-top:1px solid var(--edge);background:none;border-radius:0}
+#planFoot h3 {font-size:17px}
+#next #savePlan {padding:8px 0;min-height:40px;color:var(--accent);background:none;text-decoration:underline;text-underline-offset:4px}
+#next #reset {font-size:14px;color:var(--body)}
+#next .branch {border-radius:0;background:none;border:0;padding-inline:0}
+@media(prefers-reduced-motion:no-preference){
+  #result :is(.quoteChoice,#boardRoute)::before {transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+  #next #planSwitch button {transition:box-shadow .24s,color .24s}
+  #next #planDesk :is(#prepList,#doorstep,#pickup) {animation:guideIn .27s ease-out}
+}
+@media(max-width:900px){
+  #journeyWaves {position:absolute;height:310px;mask-image:linear-gradient(to right,transparent 42%,black 80%),linear-gradient(transparent 12%,black 44%,black 69%,transparent)}
+  body:has(#journeyWaves) footer {max-width:none}
+  #result .valuation,#next .planGrid {display:block;position:relative}
+  #result .valueScene,#next .planHero {position:absolute;top:-26px;right:0;width:38%;height:175px;gap:0}
+  #result .valueHeading,#next .planIntro {width:61%;min-height:150px}
+  #result h1,#next #prepare {font-size:clamp(34px,7.5vw,52px);max-width:61%;margin:10px 0 20px}
+  #next #prepare {max-width:none;margin-bottom:8px}
+  #result .valueHeading {min-height:0}
+  #result:not(.boardOpen) .valueTools {display:flex;flex-direction:column}
+  #result:not(.boardOpen) .valueHeading {min-height:62px}
+  #result:not(.boardOpen) h1 {margin-top:4px;min-height:78px}
+  #result .valueScene {z-index:1}
+  #result .dial {max-width:145px}
+  #next #orbit {max-width:185px}
+  #result.boardOpen .valueScene {margin-bottom:18px}
+  #resultName,#next #planModel {font-size:15px}
+  #summary,#next #planEstimate {font-size:13px}
+  #result .back,#next .back {margin-bottom:12px}
+  #result #turnDevice {font-size:12px;min-height:32px;padding:4px 10px}
+  #result .dial {width:100%}
+  #result .turntable {height:130px}
+  #next #orbit {width:105%}
+  #next #planFoot {width:100%}
+  #result .quoteChoice small {font-size:12px;padding-left:0}
+  #result .quoteChoice strong {font-size:clamp(19px,5.25vw,28px)}
+  #result #boardRoute strong {font-size:14px}
+  #result .quoteChoice,#result #boardRoute {gap:4px 6px;padding:14px 0}
+  #result.boardOpen .valueScene {position:relative;top:0;width:100%;height:clamp(320px,50svh,450px)}
+  #result.boardOpen .valueHeading,#result.boardOpen h1 {width:100%;max-width:none}
+  #result.boardOpen .turntable {height:auto}
+  #next #planSwitch button {font-size:14px}
+}

@@ -113,6 +113,12 @@ function connectPlan(input){
       card.querySelector('strong').textContent+' · '+card.querySelector('small').textContent;
   };
 }
+function journeyHeading(id,label){
+  const word=document.createElement('span');
+  const split=label.lastIndexOf(' ')+1;
+  word.textContent=label.slice(split);
+  byId(id).replaceChildren(label.slice(0,split),word);
+}
 function preparePlan(input,route){
   const risk=route==='risk',boardMode=route==='board',sell=route==='resale';
 
@@ -140,7 +146,7 @@ function preparePlan(input,route){
   page.classList.remove('complete');
   byId('orbitFill').style.strokeDashoffset=100;
   byId('continuePlan').onclick=null;
-  byId('prepare').textContent=destinations[route][1];
+  journeyHeading('prepare',destinations[route][1]);
   byId('batteryAdvice').hidden=!risk&&input.kind==='other'&&['flash','ssd','card','cable','adapter','hub'].includes(otherKey(input.model));
   byId('batteryText').textContent=risk?safety:'If a battery is swollen or damaged, stop using and charging it. Contact the manufacturer for safe handling advice. Keep batteries out of household bins.';
   byId('planSummary').textContent=risk?'Contact the manufacturer before moving the device.':'';
@@ -268,7 +274,7 @@ function preparePlan(input,route){
     const complete=!hold.checked&&done===steps.length;
     byId('taskCount').textContent=done+' done';
     byId('orbitFill').style.strokeDashoffset=100-100*done/steps.length;
-    byId('planSummary').textContent=hold.checked?'Paused · Keep your device':complete?'✓ Checklist complete':done+' of '+steps.length+' tasks complete';
+    byId('planSummary').textContent=hold.checked?'Paused · Keep your device':complete?'✓ Checklist complete':'';
     door.disabled=options.disabled=hold.checked;
     byId('directory').hidden=hold.checked||privateSale;
     byId('planFoot').hidden=hold.checked;
@@ -278,7 +284,7 @@ function preparePlan(input,route){
     if(hold.checked)changeView(false);
     page.classList.toggle('complete',complete);
     byId('visitTitle').textContent=doorstep?'My doorstep plan':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
-    byId('visitDetail').textContent='Private text file · Delete on shared computers';
+    byId('visitDetail').textContent='Private file · Delete on shared devices';
     showTask(current);
   };
   action.onclick=()=>{
@@ -403,6 +409,21 @@ function captureDevice(){
     }
   }
 }
+// Share the homepage artwork without duplicating SVG fragment identifiers.
+function copyWaves(prefix){
+  const copy=waves.cloneNode(true);
+  copy.removeAttribute('style');
+  copy.removeAttribute('class');
+  const paths=copy.querySelector('g');
+  paths.removeAttribute('style');
+  paths.removeAttribute('id');
+  for(const gradient of copy.querySelectorAll('linearGradient')){
+    const id=gradient.id;
+    gradient.id=prefix+id;
+    for(const path of copy.querySelectorAll('[fill="url(#'+id+')"]'))path.setAttribute('fill','url(#'+gradient.id+')');
+  }
+  return copy;
+}
 function beginArrival(from,to){
   stopArrival?.();
   const entering=from==='home'&&to==='details';
@@ -419,10 +440,7 @@ function beginArrival(from,to){
     const target=entering?(renderModel?modelCanvas:kind.value==='phone'?camera:byId('gearPreview')):byId(final?'planDevice':'quoteDevice');
     const curtain=document.createElement('div'),fly=document.createElement('canvas');
     curtain.className='arrival';
-    const ribbons=waves.cloneNode(true);
-    ribbons.removeAttribute('style');
-    ribbons.removeAttribute('class');
-    ribbons.innerHTML=ribbons.innerHTML.replaceAll('band','arrivalBand').replaceAll('curl','arrivalCurl');
+    const ribbons=copyWaves('arrival');
     fly.width=fly.height=640;
     curtain.append(ribbons,fly);
     document.body.append(curtain);
@@ -476,11 +494,11 @@ function beginArrival(from,to){
 // Compare against both ends of a range. A buyback ceiling is never a promise.
 function priceGap(value,low,high,ceiling=false,offer=false){
   if(value==null||low==null||high==null)return 'Only one estimate is available.';
-  const lead=offer?'Your offer':ceiling?'The resale limit':'The resale estimate';
+  const lead=offer?'Your offer':ceiling?'Resale limit':'Resale';
   if(value>=low&&value<=high)return low===high?lead+' matches the recycling estimate.':lead+' falls within the recycling range.';
   const gap=Math.min(Math.abs(value-low),Math.abs(value-high));
   const amount=gap<.01?'less than ₹0.01':money(Number(gap.toFixed(2)));
-  const target=low===high?'the recycling estimate':value>high?'the top of the recycling range':'the bottom of the recycling range';
+  const target=low===high?'recycling':value>high?'the top of the recycling range':'the bottom of the recycling range';
   return lead+' is '+amount+(value>high?' above ':' below ')+target+'.';
 }
 
@@ -488,10 +506,17 @@ let rotationFrame;
 function endRotation(){
   cancelAnimationFrame(rotationFrame);
 }
+// Keep safety instructions visible. Routine advice belongs with the price notes.
+function placeAdvice(urgent){
+  const note=byId('advice').parentElement;
+  if(urgent)byId('planAction').before(note);
+  else byId('pricingDetails').querySelector('summary').after(note);
+}
 function setupComparison(input,prices){
   const page=byId('result'),display=byId('quoteDevice'),rotate=byId('turnDevice');
   const blocked=Boolean(prices.risk||prices.manual);
   const {resale,recycling,scrap}=prices;
+  placeAdvice(blocked||Boolean(scrap?.proxy));
   // Other tech quotes display a single per-item value, including bulk conversions.
   const low=input.kind==='other'?recycling:(scrap?.low??recycling);
   const high=input.kind==='other'?recycling:(scrap?.high??recycling);
@@ -500,7 +525,7 @@ function setupComparison(input,prices){
   const original=[advice.textContent,reason.textContent];
   const name=deviceIdentity().title;
   byId('resultName').textContent=name||categories[input.kind].name;
-  byId('valueTitle').textContent=blocked?'Your result':'Compare values';
+  journeyHeading('valueTitle',blocked?'Your result':'Compare values');
   page.classList.toggle('unpriced',blocked);
   page.dataset.route=prices.risk?'risk':'review';
   rotate.hidden=!renderModel;
@@ -798,15 +823,15 @@ function setupBoard(input,prices){
   function toggle(open){
     endRotation();
     page.classList.toggle('boardOpen',open);
+    placeAdvice(open||prices.manual||prices.scrap?.proxy);
     route.setAttribute('aria-pressed',open);
     intent.setAttribute('aria-pressed',open);
     panel.hidden=!open;
     views.hidden=!open||!renderModel;
     rotate.hidden=open||!renderModel;
-    byId('offer').hidden=open||prices.recycling==null;
-    byId('chooseRoute').hidden=open||!!prices.manual;
+    byId('offer').hidden=open||Boolean(prices.manual)||prices.recycling==null;
     byId('difference').hidden=open||!!prices.manual;
-    byId('valueTitle').textContent=open?'Parts & metals':prices.manual?'Your result':'Compare values';
+    journeyHeading('valueTitle',open?'Parts & metals':prices.manual?'Your result':'Compare values');
     if(open){
       initial=[advice.textContent,reason.textContent];
       previousChoice=page.querySelector('.pair [aria-pressed=true]');

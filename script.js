@@ -29,6 +29,14 @@ function navigate(event) {
     view.hidden = view.id !== page;
   }
   document.querySelector("nav").hidden = page !== "home";
+  if(page==='result'||page==='next'){
+    if(!byId('journeyWaves')){
+      const background=copyWaves('journey');
+      background.id='journeyWaves';
+      background.setAttribute('aria-hidden','true');
+      document.body.prepend(background);
+    }
+  }else byId('journeyWaves')?.remove();
   const progress = byId("progress");
   const stepNumber = ["home","details","result","next"].indexOf(page);
   progress.hidden = page === "home";
@@ -511,14 +519,13 @@ async function showResult(){
 
   byId("summary").textContent=[input.age+(input.age===1?" year":" years"),input.condition].join(" · ");
   if(!blocked && prices.benchmark?.type==="ceiling" && !prices.matches && input.kind==="phone"){
-    byId("summary").textContent+=" · Reference variant "+prices.benchmark.label.split(" ").slice(-5).join(" ");
+    byId("summary").textContent+=" · Reference "+prices.benchmark.label.split(" ").slice(-5).join(" ");
   }
   document.querySelector(".pair").hidden=byId("math").hidden=blocked;
-  byId('chooseRoute').hidden=blocked;
   byId("partsStrip").hidden=Boolean(risk);
-  byId("stripText").textContent="Selling several items? Check prices by quantity or weight.";
   byId("resultMaterials").onclick=()=>openMaterials(input,prices.scrap);
-  byId("math").open=false;
+  byId("math").open=byId("pricingDetails").open=false;
+  byId("pricingDetails").hidden=Boolean(risk)&&byId("evidence").hidden;
   const single=prices.sources?.filter(row=>row.type==="ask")??[];
 
   showBasis(input,prices,blocked,single);
@@ -540,7 +547,7 @@ async function showResult(){
       const card=byId(id);
       card.querySelector("strong").textContent=id==="recycling" && low!==high?money(low)+"–"+money(high):money(prices[id]);
       card.querySelector("small").textContent=id==="resale"?
-        prices.matches?"Based on recent sales":prices.benchmark?(prices.benchmark.type==="ask"?"Median of "+prices.benchmark.count+" asking prices":"Based on a buyback limit"):"Sample estimate":
+        prices.matches?"Recent sales":prices.benchmark?(prices.benchmark.type==="ask"?"Median of "+prices.benchmark.count+" asking prices":"Buyback limit"):"Sample estimate":
         prices.scrap?(prices.scrap.proxy?"Earphone rate · approximate":prices.scrap.source):"Sample material estimate";
       if(id==="resale" && prices.benchmark?.type==="ceiling" && !prices.matches && prices.adjustment===1)
         card.querySelector("strong").textContent="Up to "+money(prices.resale);
@@ -2534,15 +2541,37 @@ function revealSite(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const boot=byId('boot');
     if(boot){
+      if(reduceMotion.matches){
+        boot.remove();
+        warmHome();
+        return;
+      }
+      const knob=byId('bootSwitch').querySelector('svg');
+      // Let Edge paint the off state before starting the CSS transition.
+      knob.getBoundingClientRect();
       boot.classList.add('ready');
       boot.querySelector('small').textContent='Ready';
-      boot.style.opacity=0;
-      // Warm the next device while the switch settles. Keep covered controls inert.
+      const motion=knob.getAnimations().filter(a=>a.transitionProperty==='transform');
+      const fade=()=>{
+        if(!boot.isConnected)return;
+        boot.addEventListener('transitionend',event=>{
+          if(event.target===boot&&event.propertyName==='opacity')boot.remove();
+        });
+        boot.style.opacity=0;
+        setTimeout(()=>boot.remove(),400);
+      };
+      // The compositor can finish during a long task. Hold the settled switch
+      // across two paints before fading, even when the transition was cancelled.
+      const settle=()=>{
+        // If Edge missed a transition event, snap to the final CSS position.
+        knob.style.transition='none';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(fade,80)));
+      };
+      Promise.race([
+        Promise.allSettled(motion.map(a=>a.finished)),
+        new Promise(resolve=>setTimeout(resolve,900))
+      ]).then(settle);
       warmHome();
-      boot.addEventListener('transitionend',e=>{
-        if(e.target===boot&&e.propertyName==='opacity')boot.remove();
-      });
-      setTimeout(()=>boot.remove(),reduceMotion.matches?0:600);
     }
   }));
 }
