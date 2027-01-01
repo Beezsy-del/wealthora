@@ -7,8 +7,9 @@ export default async function handler(req,res){
   try{
     const bot=await botIdentity(process.env.WEALTHORA_BOT_KEY,process.env.WEALTHORA_BOT_ORIGIN);
     res.setHeader('X-Directory-Origin',process.env.WEALTHORA_BOT_ORIGIN);
-    for(const [name,value] of Object.entries(bot.directoryHeaders()))res.setHeader(name,value);
+    const {body,headers}=bot.signedDirectory();
+    for(const [name,value] of Object.entries(headers))res.setHeader(name,value);
     res.setHeader('Content-Type','application/http-message-signatures-directory+json');
-    return res.status(200).end(req.method==='HEAD'?undefined:JSON.stringify({keys:[bot.publicKey]}));
+    return res.status(200).end(req.method==='HEAD'?undefined:body);
   }catch{return res.status(503).end()}
 }

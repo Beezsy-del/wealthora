@@ -1,6 +1,6 @@
 // Cloudflare Web Bot Auth uses the quoted URL form of Signature-Agent.
 // Only sign the configured public guides, the key directory and Cloudflare's test.
-import {createPrivateKey,createPublicKey,randomBytes,sign} from 'node:crypto';
+import {createHash,createPrivateKey,createPublicKey,randomBytes,sign} from 'node:crypto';
 import {calculateJwkThumbprint} from 'jose';
 import {resaleFeeds} from './resale.mjs';
 
@@ -28,7 +28,15 @@ export async function botIdentity(encoded,origin){
   }
   return {
     publicKey,
-    directoryHeaders:()=>headers({'"@authority";req':new URL(origin).host},'http-message-signatures-directory'),
+    signedDirectory(){
+      const body=JSON.stringify({keys:[publicKey]});
+      const digest='sha-256=:'+createHash('sha256').update(body).digest('base64')+':';
+      const proof=headers({
+        '"@authority";req':new URL(origin).host,
+        '"content-digest"':digest
+      },'http-message-signatures-directory');
+      return {body,headers:{...proof,'Content-Digest':digest}};
+    },
     requestHeaders(url){
       if(!guides.has(url)&&url!==validator)throw Error('Not a public guide');
       const {host,pathname}=new URL(url);

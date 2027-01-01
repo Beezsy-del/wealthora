@@ -15,6 +15,8 @@ export async function serve(request,read=fetch){
       return new Response(null,{status:503});
     const headers=new Headers({'Content-Type':mime,'Cache-Control':'no-store'});
     for(const field of ['signature','signature-input'])headers.set(field,response.headers.get(field));
+    // Support rollout while the previous Vercel release is still serving.
+    if(response.headers.has('content-digest'))headers.set('Content-Digest',response.headers.get('content-digest'));
     return new Response(request.method==='HEAD'?null:response.body,{headers});
   }catch{return new Response(null,{status:503})}
 }

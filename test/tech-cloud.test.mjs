@@ -46,7 +46,11 @@ test('signed directory exposes only the public key and binds it to Wealthora',as
   const [key]=JSON.parse(body).keys;
   assert.deepEqual(Object.keys(key).sort(),['crv','kty','x']);
   assert.equal(headers['Content-Type'],'application/http-message-signatures-directory+json');
-  check(headers,['"@authority";req: '+new URL(origin).host],key);
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+  const digest='sha-256=:'+Buffer.from(hash).toString('base64')+':';
+  assert.equal(published.headers.get('content-digest'),digest);
+  assert.match(headers['Signature-Input'],/^sig1=\("@authority";req "content-digest"\)/);
+  check(headers,['"@authority";req: '+new URL(origin).host,'"content-digest": '+digest],key);
 });
 
 test('only fixed guides receive short-lived signatures with unique nonces',async()=>{
