@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%23212127%22/%3E%3Cpath%20d%3D%22M6%2013l5%2016%205-14%205%2014%205-16%22%20fill%3D%22none%22%20stroke%3D%22%23fffaf1%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2227%22%20r%3D%223%22%20fill%3D%22%23ff5722%22/%3E%3C/svg%3E">
   <title>Wealthora | Compare resale and recycling prices in India</title>
   <style>
-    #boot{position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;background:#fff9f3;color:#212127;display:grid;place-content:center;text-align:center;font:900 clamp(42px,6vw,84px) Arial;letter-spacing:-.08em;transition:opacity .3s}
+    #boot{position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;background:#fff9f3;color:#212127;display:grid;place-content:center;text-align:center;font:900 clamp(42px,6vw,84px) Arial;letter-spacing:-.08em;transition:opacity .26s}
     #boot:before,#boot:after{content:"";position:absolute;width:125vmax;height:80vmax;border-radius:50%;border:7vmax solid #ff5722;box-shadow:0 0 0 1px #fff,0 0 0 13vmax #ffd5b9;z-index:-1;animation:sweep 1.35s cubic-bezier(.2,.8,.16,1) both}
     #boot:before{right:48%;bottom:78%;transform:rotate(-23deg)}
     #boot:after{left:48%;top:78%;transform:rotate(-23deg);border-color:#7047ff}
@@ -23,7 +23,6 @@
     #boot.ready #bootSwitch svg{transform:translateX(42px);color:#2455ff}
     #boot.ready i:before{animation:none}
     @keyframes standby{to{opacity:.4}}
-    @media(prefers-reduced-motion:no-preference){#boot.ready{transition-delay:.24s}}
     #boot button{font:600 16px Arial;border-radius:30px;background:#212127;color:white;padding:12px}
     @keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
     @keyframes sweep{from{scale:1.6;opacity:0}}
@@ -380,18 +379,21 @@
   <section class="page wrap" id="details" hidden>
     <div class="details-copy">
       <a class="back" href="#home"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg> Back</a>
-      <h1 tabindex="-1">Device details<span>.</span></h1>
+      <div class="deviceIntro">
+        <span id="previewName" role="status"></span>
+        <h1 tabindex="-1">Device <span>details.</span></h1>
+        <div id="filledDetails" role="status"><span></span><div aria-hidden="true"></div></div>
+      </div>
       <form autocomplete="off" id="device" novalidate>
         <div class="wide">
           <select id="kind" class="dataSelect" tabindex="-1" aria-hidden="true"></select>
           <div id="deviceTypes" role="group" aria-label="Device type"></div>
         </div>
-        <button class="wide" id="boardIntent" type="button" aria-pressed="false"><b>Explore parts first</b><span>Optional</span></button>
-        <label class="wide" hidden>What kind of tech do you have?
+        <label class="wide" hidden>Item type
           <select id="techType"><option value="">Choose an item</option></select>
         </label>
         <label class="wide" hidden><b id="specLabel">Compare with</b><select id="techSpec" disabled></select></label>
-        <label class="wide" hidden>What is it?<input id="techName" spellcheck="false" autocorrect="off" maxlength="60" placeholder="e.g. Wi-Fi router or smart speaker"></label>
+        <label class="wide" hidden>Item name<input id="techName" spellcheck="false" autocorrect="off" maxlength="60" placeholder="e.g. Wi-Fi router or smart speaker"></label>
         <div class="field-group">
           <label>Brand<select id="brand"><option value="">Select a brand</option></select></label>
           <label hidden>Other brand<input id="customBrand" spellcheck="false" autocorrect="off" maxlength="45" placeholder="Enter the brand"></label>
@@ -411,22 +413,20 @@
           <select id="condition" class="dataSelect" tabindex="-1" aria-hidden="true"><option value="">Choose a condition</option><option>Working</option><option>Damaged</option><option value="Battery risk">Swollen, hot or leaking battery</option></select>
           <p class="conditionHint" id="conditionHint" aria-live="polite"></p>
         </div>
-        <div class="wide noteField">
-          <label for="notes">Damage notes <em>(optional)</em></label>
-          <input id="notes" spellcheck="false" autocorrect="off" maxlength="240" placeholder="e.g. Two keys stick or left earbud is silent" aria-describedby="privacyNote">
+        <details class="wide noteField" id="faultDetails">
+          <summary>Damage notes</summary>
+          <input id="notes" aria-label="Damage notes" spellcheck="false" autocorrect="off" maxlength="240" placeholder="e.g. Two keys stick or left earbud is silent" aria-describedby="privacyNote">
           <div id="quickNotes" role="group" aria-label="Add or remove a fault"></div>
-          <p id="privacyNote">Typed notes stay in this tab. The pricing server gets device selections, age, condition and fault categories. Leave out passwords, serial numbers and contact details.</p>
-        </div>
+          <p id="privacyNote">Notes stay in this tab. Only device details and fault categories go to pricing. Leave out personal details.</p>
+        </details>
+        <button class="wide" id="boardIntent" type="button" aria-pressed="false"><b>Explore parts first</b></button>
         <div id="warning" role="alert" class="wide" hidden></div>
         <button class="button" id="submitDevice"><span>Compare values</span> <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
     </div>
     <!-- Reuse the same phone and finish controls as the home page. -->
     <div id="preview">
-      <div class="previewArc" aria-hidden="true"></div>
-      <div id="filledDetails" role="status"><span></span><div aria-hidden="true"></div></div>
       <div class="finishes" id="modelFinishes" role="group" aria-label="Phone finish"></div>
-      <span id="previewName" role="status"></span>
       <button id="inspectButton" type="button" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>Inspect</button>
       <div class="preview-stage" aria-hidden="true"><div id="gearPreview"></div><div class="preview-shadow"></div></div>
     </div>
@@ -435,10 +435,6 @@
     <a class="back" href="#details">← Edit device</a>
     <div class="valuation">
       <div class="valueScene">
-        <div class="valueHeading">
-          <p id="resultName"></p>
-          <p id="summary"></p>
-        </div>
         <div class="turntable">
           <div class="dial" aria-hidden="true"></div>
           <canvas id="quoteDevice" aria-hidden="true"></canvas>
@@ -453,8 +449,11 @@
         </button>
       </div>
       <div class="valueTools">
+        <div class="valueHeading">
+          <p id="resultName"></p>
+          <p id="summary"></p>
+        </div>
         <h1 tabindex="-1" aria-describedby="resultName summary difference advice"><span id="valueTitle">Compare values</span><i>.</i></h1>
-        <p id="chooseRoute">Select how you’d like to hand over your device.</p>
         <div class="pair" role="group" aria-label="Choose which estimate to explore">
           <button id="resale" class="quoteChoice">
             <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10l9 9-9 9-10-10Z"/><circle cx="8" cy="9" r="1.5"/></svg>Resale</span>
@@ -465,8 +464,6 @@
             <strong></strong><small></small><b hidden>Higher</b>
           </button>
         </div>
-        <details id="quoteEvidence" hidden><summary></summary><p></p></details>
-        <details id="priceBasis" hidden><summary></summary><p></p><div id="contextPrices"></div></details>
         <button id="boardRoute" aria-pressed="false" hidden><span>Parts &amp; metals</span><strong></strong></button>
         <section id="boardPanel" hidden aria-label="Board estimate">
           <div id="metalChoices" role="group" aria-label="Explore the board"></div>
@@ -485,48 +482,52 @@
           <details id="boardSources"><summary>Weights and Indian prices</summary><div></div></details>
         </section>
         <div id="difference" role="status"></div>
-        <details id="offer">
-          <summary>Compare a buyer’s offer</summary>
-          <div class="offerFields">
-            <label for="amount">Your offer (₹)</label>
-            <input id="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal">
-            <input id="offerRange" type="range" min="0" aria-label="Adjust buyer’s offer">
-            <button id="restoreOffer">Reset</button>
-          </div>
-          <p id="offerResult" role="status"></p>
-        </details>
         <div class="routeNote" aria-live="polite">
           <h2 id="advice"></h2>
           <p id="reason"></p>
         </div>
         <a class="button" id="planAction" href="#next">Plan handover <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="morePrices">
+          <details id="offer">
+            <summary>Check a buyer’s offer</summary>
+            <div class="offerFields">
+              <label for="amount">Your offer (₹)</label>
+              <input id="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal">
+              <input id="offerRange" type="range" min="0" aria-label="Adjust buyer’s offer">
+              <button id="restoreOffer">Reset</button>
+            </div>
+            <p id="offerResult" role="status"></p>
+          </details>
+          <details id="pricingDetails">
+            <summary>Prices &amp; sources</summary>
+            <details id="quoteEvidence" hidden><summary></summary><p></p></details>
+            <details id="priceBasis" hidden><summary></summary><p></p><div id="contextPrices"></div></details>
+            <details id="evidence" hidden><summary>Market references</summary><p>Prices are shown in their original units. Component and metal rates are separate references. Never open a battery to weigh it.</p><div id="pastBuybacks" hidden></div><div id="references"></div></details>
+            <details id="math"><summary>How we estimated this</summary><p></p><ul></ul></details>
+            <div id="partsStrip">
+              <button id="resultMaterials" aria-haspopup="dialog">Browse scrap rates ↗</button>
+            </div>
+          </details>
+        </div>
       </div>
-    </div>
-    <div id="partsStrip">
-      <div><p id="stripText"></p></div>
-      <button id="resultMaterials" aria-haspopup="dialog">Browse scrap rates ↗</button>
-    </div>
-    <div class="quoteNotes">
-      <details id="evidence" hidden><summary>Market prices and sources</summary><p>Prices are shown in their original units. Component and metal rates are separate references. Never open a battery to weigh it.</p><div id="pastBuybacks" hidden></div><div id="references"></div></details>
-      <details id="math"><summary>How we estimated this</summary><p></p><ul></ul></details>
     </div>
   </section>
   <section class="page wrap" id="next" hidden>
     <a class="back" href="#result">← Back to values</a>
     <div class="planGrid">
-    <div class="planHero">
-      <div class="planIntro">
-        <p id="planModel"></p>
-        <h1 id="prepare" tabindex="-1">Prepare your device</h1>
-        <p id="planEstimate"></p>
-        <p id="planSummary"></p>
+      <div class="planHero">
+        <div id="orbit" aria-hidden="true">
+          <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="110"/><circle id="orbitFill" cx="120" cy="120" r="110" pathLength="100"/></svg>
+          <canvas id="planDevice"></canvas>
+        </div>
       </div>
-      <div id="orbit" aria-hidden="true">
-        <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="110"/><circle id="orbitFill" cx="120" cy="120" r="110" pathLength="100"/></svg>
-        <canvas id="planDevice"></canvas>
-      </div>
-    </div>
       <div id="planDesk">
+        <div class="planIntro">
+          <p id="planModel"></p>
+          <h1 id="prepare" tabindex="-1">Prepare your device</h1>
+          <p id="planEstimate"></p>
+          <p id="planSummary"></p>
+        </div>
         <div id="planSwitch" role="group" aria-label="Handover views">
           <button id="guideTab" aria-controls="prepList">Checklist</button>
           <button id="doorTab" aria-controls="doorstep" aria-pressed="false">Doorstep</button>
@@ -550,7 +551,7 @@
         </div>
         <section id="doorstep" hidden>
           <div class="planHeading"><h2>Doorstep collection</h2><span>Bengaluru</span></div>
-          <p id="doorInfo">Pick a weekday for a personal reminder. Wealthora isn’t collecting devices yet.</p>
+          <p id="doorInfo">Set a weekday reminder. Pickups aren’t available yet.</p>
           <form id="pinForm" autocomplete="off">
             <label for="doorPin">PIN code</label>
             <div><input id="doorPin" inputmode="numeric" required maxlength="6" pattern="[1-9][0-9]{5}" placeholder="6 digits" aria-describedby="pinResult">
@@ -569,7 +570,7 @@
             <button type="button" class="button" id="calendarFile">Add to calendar ↓</button>
             <button type="button" id="editWindow">Change time</button>
           </div>
-          <p class="doorPrivacy">Your PIN stays in this tab. Need a pickup now? <a id="doorLink" target="_blank" rel="noopener noreferrer"></a></p>
+          <p class="doorPrivacy">Your PIN stays in this tab. <a id="doorLink" target="_blank" rel="noopener noreferrer"></a></p>
         </section>
         <div id="pickup" hidden>
         <section id="boardPlan" hidden><h3>Board recovery</h3><p></p><a target="_blank" rel="noopener noreferrer">Check buyer rate ↗</a></section>
@@ -608,7 +609,7 @@
       </div>
     </div>
     <div id="planFoot"><div><h3 id="visitTitle"></h3><span id="visitDetail"></span></div>
-      <button class="button" id="savePlan">Save my plan ↓</button>
+      <button class="button" id="savePlan">Save plan ↓</button>
     </div>
     <button class="back" id="reset">Clear this session</button>
   </section>
