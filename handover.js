@@ -379,7 +379,7 @@ function preparePlan(input,route){
     const locationLines=doorstep?['Doorstep collection',byId('doorProvider').textContent,byId('doorInfo').textContent,doorLink.href]:privateSale?['Buyer enquiry',byId('buyerDraft').textContent]:
       [...(boardMode?['Recycling drop-off only. Confirm recovery payment separately.',byId('scrapEnquiry').textContent]:[]),b.name,b.address,b.phone,directions(b),b.source,...(sell?[]:['Scrap enquiries: https://zolopik.com/services/sell-e-waste-online/'])];
     const lines=['Wealthora',destinations[route][1],title,input.condition,byId('planEstimate').textContent,...(boardMode?[byId('boardPlan').querySelector('h3').textContent,byId('boardPlan').querySelector('p').textContent]:[]),'',...steps.map(([label,hint],i)=>
-      (tasks.children[i].firstChild.checked?'[x] ':'[ ] ')+label+' — '+hint),'',...locationLines,'Call first to confirm acceptance. No appointment has been made.'];
+      (tasks.children[i].firstChild.checked?'[x] ':'[ ] ')+label+' — '+hint),'',...locationLines,doorstep?'Confirm eligibility and fees on the provider’s website. No appointment has been made.':'Call first to confirm acceptance. No appointment has been made.'];
     const link=document.createElement('a');
     link.download='Wealthora-plan.txt';
     link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));

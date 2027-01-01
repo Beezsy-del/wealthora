@@ -1439,7 +1439,7 @@ function createRenderer(canvas) {
   // Keep the final image sharp. During motion, avoid saturating software
   // rasterizers with a large transparent antialiased surface.
   const debug=gl.getExtension("WEBGL_debug_renderer_info");
-  const software=debug && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const software=debug && /SwiftShader|llvmpipe|Basic Render Driver|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   let last=null;
   let stillTimer=0,refine=false;
   function renderSize(moving){
@@ -1678,7 +1678,24 @@ const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const motionChoice=byId('motionChoice');
 let playMotion=false;
 const reduceMotion={get matches(){return systemMotion.matches&&!playMotion}};
+// Apply the tab-only opt-in to nested mobile styles as well as JS.
+const motionRules=new Map();
 function syncMotion(){
+  if(playMotion&&!motionRules.size){
+    const collect=rules=>{
+      for(const rule of rules){
+        if(!(rule instanceof CSSMediaRule))continue;
+        if(rule.media.mediaText.includes('prefers-reduced-motion'))motionRules.set(rule,rule.media.mediaText);
+        collect(rule.cssRules);
+      }
+    };
+    const sheet=byId('theme').sheet;
+    if(sheet)collect(sheet.cssRules);
+  }
+  for(const [rule,original] of motionRules){
+    rule.media.mediaText=playMotion?original.replace(/\(prefers-reduced-motion:\s*(no-preference|reduce)\)/g,
+      (_,value)=>value==='reduce'?'(max-width: 0px)':'(min-width: 0px)'):original;
+  }
   motionChoice.hidden=!systemMotion.matches;
   motionChoice.textContent=playMotion?'Reduce animations':'Play animations';
   motionChoice.setAttribute('aria-pressed',String(playMotion));
@@ -2484,14 +2501,17 @@ function warmVariants(key){
 async function warmHome(){
   if(!canWarm())return;
   const keys=Object.keys(gearScenes);
+  let uploads=Promise.resolve();
   const prepare=async key=>{
     await loadParts(key,'','low');
     if(renderModel?.ready(key))return;
     if(!previewReady(key))await queueMesh(key,'',false,!renderModel);
-    await idleFrame();
-    if(!canWarm()||change||pendingModel||stopArrival||frame||byId('home').hidden)return;
-    if(renderModel)renderModel.prepare(key);
-    else if(homeImages.has(key))homePreview(key);
+    if(!renderModel)return; // The worker already cached the software preview.
+    uploads=uploads.then(async()=>{
+      await idleFrame();
+      if(!canWarm()||change||pendingModel||stopArrival||byId('home').hidden)return;
+      renderModel.prepare(key);
+    }).catch(()=>{});
   };
   await Promise.allSettled(keys.map(prepare));
   if(!canWarm())return;

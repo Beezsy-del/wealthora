@@ -73,7 +73,8 @@ function takeMesh(key,variant=''){
   const hit=meshCache.get(id);
   if(!hit)return accessoryMesh(key,variant);
   meshCache.delete(id);
-  meshBytes-=hit.vertices.byteLength+hit.indices.byteLength;
+  if(variant)meshCache.set(id,hit); // Keep recent brands for return visits.
+  else meshBytes-=hit.vertices.byteLength+hit.indices.byteLength;
   return hit;
 }
 function stopWorker(){
