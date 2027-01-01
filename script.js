@@ -24,6 +24,7 @@ function navigate(event) {
   }
   detailMotion=null;
   previewSpread=0;
+  stopModelInput();
   const arrival=event && beginArrival(previous,page);
   for (const view of document.querySelectorAll("main > *")) {
     view.hidden = view.id !== page;
@@ -1424,11 +1425,20 @@ function createRenderer(canvas) {
     return selectedMesh;
   }
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  // Preserve small legends and logos at oblique viewing angles.
+  const filtering=gl.getExtension('EXT_texture_filter_anisotropic');
+  function filterSurface(){
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    if(filtering)gl.texParameterf(gl.TEXTURE_2D,filtering.TEXTURE_MAX_ANISOTROPY_EXT,
+      Math.min(4,gl.getParameter(filtering.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  }
+  filterSurface();
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,makeAtlas());
   gl.generateMipmap(gl.TEXTURE_2D);
   const uniform=name=>gl.getUniformLocation(program,name);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  filterSurface();
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,labelAtlas());
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.uniform1i(uniform("labels"),1);
@@ -1563,7 +1573,7 @@ function createRenderer(canvas) {
   }
   // Interpolate the same five mesh assemblies used by the story and the ribbon.
   // The board stays full size as its neighbours peel away, then fills the stage.
-  render.boardView=(position,material,angle=0)=>{
+  render.boardView=(position,material,angle=0,tilt=0)=>{
     if(!last)return;
     const phone=last.key==='phone',keys=last.key==='keyboard';
     const spread=Math.min(position,1),zoom=Math.max(0,position-1);
@@ -1575,7 +1585,7 @@ function createRenderer(canvas) {
     for(const [i,axis] of ['yaw','pitch','roll'].entries()){
       view[axis]=mix(mix(last[axis],target[i],spread),[0,-8,keys?-7:phone?78:-8][i],zoom);
     }
-    view.yaw+=angle;
+    view.yaw+=angle;view.pitch+=tilt;
     for(let i=0;i<5;i++){
       const k=i*4;
       const depth=profile==='cable'?[179,179,-64,28,28][i]:buds?[96,96,40,105,-120][i]:power?[222,126,110,-45,-226][i]:other?[204,104,50,-22,-217][i]:phone?[275,145,35,-122,-263][i]:keys?[236,128,26,-108,-260][i]:[218,100,0,-75,-190][i];
@@ -1603,10 +1613,16 @@ function createRenderer(canvas) {
     draw(view,0,1,last,false);
     gl.uniform1i(highlight,0);
   };
+  render.sharpen=()=>{
+    clearTimeout(stillTimer);
+    renderSize(false);
+    gl.viewport(0,0,canvas.width,canvas.height);
+    render.orbit(0);
+  };
   render.prepare=prepare;
   render.ready=(key,variant)=>variant?selectedMesh?.key===key&&selectedMesh.variant===variant:!!objects[key];
   render.currentPose=()=>last;
-  render.orbit=(angle,origin,t=1)=>{
+  render.orbit=(angle,origin,t=1,tilt=0)=>{
     if(!last)return;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const pose={...last};
@@ -1616,7 +1632,7 @@ function createRenderer(canvas) {
         pose[axis]+=(delta-360*Math.round(delta/360))*(1-t);
       }
     }
-    pose.yaw+=angle;pose.roll+=angle*.15;
+    pose.yaw+=angle;pose.pitch+=tilt;pose.roll+=Math.sin(angle*Math.PI/180)*5;
     draw(pose,0,1,last,false);
   };
   // Reuse GPU buffers. Only camera changes require new geometry.
@@ -1985,7 +2001,7 @@ function releasePhone() {
   schedulePhone();
 }
 function followPointer(event) {
-  if (event.pointerType !== "mouse" || reduceMotion.matches) return;
+  if (event.pointerType !== "mouse" || inspection.drag || reduceMotion.matches) return;
   const box = (!renderModel&&kind.value!=="phone"?byId(preview.contains(camera)?"gearPreview":"gear"):camera).getBoundingClientRect();
   pointerX = Math.tanh((event.clientX-box.left-box.width/2) / Math.max(165,box.width));
   pointerY = Math.tanh((event.clientY-box.top-box.height/2) / Math.max(220,box.height*.6));
@@ -2004,7 +2020,7 @@ function resetInspection(){
 }
 function adjustView(dx,dy,zoom=0){
   const clamp=(n,max)=>Math.max(-max,Math.min(max,n));
-  inspection.yaw=kind.value==="phone"?clamp(inspection.yaw+dx,62):(inspection.yaw+dx)%360;
+  inspection.yaw=!renderModel||kind.value==="phone"?clamp(inspection.yaw+dx,62):(inspection.yaw+dx)%360;
   inspection.pitch=clamp(inspection.pitch+dy,38);
   inspection.zoom=Math.max(.75,Math.min(1.7,inspection.zoom+zoom));
   schedulePhone();
@@ -2036,7 +2052,8 @@ inspector.onkeydown=e=>{
   }
 };
 previewStage.onpointerdown=e=>{
-  if(!inspector.open || !renderModel || e.button!==0)return;
+  if(!e.isPrimary || e.button!==0)return;
+  if(!inspector.open)stopArrival?.();
   previewStage.setPointerCapture(e.pointerId);
   inspection.drag=[e.clientX,e.clientY];
 };
@@ -2141,6 +2158,7 @@ function updateFallback(info,editing) {
 
 let previewKey = "";
 device.addEventListener("change",event=>{
+  if([kind,brand,model,techType].includes(event.target))resetInspection();
   updatePreview();
   if(!pendingModel&&[kind,brand,model,techType].includes(event.target))startDetailTurn();
 });
@@ -2152,6 +2170,7 @@ device.addEventListener("input",event=>{
 function placePhone() {
   if(!byId("result").hidden||!byId("next").hidden)return;
   if(inspector.open)leaveInspection();
+  resetInspection();
   const inForm = !byId("details").hidden;
   if (inForm) {
     previewStage.append(camera);
@@ -2179,7 +2198,7 @@ function positionGear(scroll,target,inForm=false){
   if(inForm)[yaw,pitch,roll,size]=formPose(key,variant);
   if(inForm)yaw+=detailTurn()*28;
   const inspect=inForm && inspector.open;
-  if(inspect){
+  if(inForm){
     yaw+=inspection.yaw;
     pitch+=inspection.pitch;
     size*=inspection.zoom;
@@ -2202,7 +2221,7 @@ function positionGear(scroll,target,inForm=false){
   }
   if(renderModel){
     if(inForm){
-      const resolution=Math.max(480,Math.min(1728,Math.round(scale*930*Math.max(1.65,devicePixelRatio))));
+      const resolution=detailResolution(scale);
       fullSize=resolution;
     }
     renderModel(yaw+hoverX*18,pitch-hoverY*15,roll+hoverX*4,cx,cy,scale);
@@ -2234,7 +2253,7 @@ function positionGear(scroll,target,inForm=false){
     art.style.top=cy+'px';
     art.style.width=inspect?"min(87%,67svh)":"";
     art.style.scale=inspect&&!variant?String(inspection.zoom):"";
-    art.style.transform=variant?'translate(-50%,-50%) scale('+(inspect?inspection.zoom:1)+')':'translate(-50%,-50%) perspective(900px) rotateY('+(yaw*.55+hoverX*13)+'deg) rotateX('+(pitch*.42-hoverY*11)+'deg) rotateZ('+(roll-scene.poses[0][2])+'deg)';
+    art.style.transform=variant?'translate(-50%,-50%) perspective(900px) rotateY('+(inspection.yaw+hoverX*18)+'deg) rotateX('+(inspection.pitch-hoverY*15)+'deg) scale('+inspection.zoom+')':'translate(-50%,-50%) perspective(900px) rotateY('+(yaw*.55+hoverX*13)+'deg) rotateX('+(pitch*.42-hoverY*11)+'deg) rotateZ('+(roll-scene.poses[0][2])+'deg)';
   }
   if(inForm)return;
   shadow.style.transform='translate3d('+cx+'px,'+h*(small ? .942 : .88)+'px,0) translate(-50%,-50%) scale('+(.83-open*.22)+')';
@@ -2253,15 +2272,19 @@ function positionGear(scroll,target,inForm=false){
   });
 }
 
+// Keep enough pixels for the larger comparison view even on compact forms.
+function detailResolution(scale){
+  return Math.max(1024,Math.min(2160,Math.round(scale*930*Math.max(2.25,devicePixelRatio))));
+}
 function drawPreview() {
   const w = previewStage.clientWidth;
   const h = previewStage.clientHeight;
   if (!w || !h) return;
   const scale = Math.min(w / 595,h / 755)*(inspector.open?inspection.zoom:1);
-  const resolution = Math.max(640,Math.min(2160,Math.round(scale*930*Math.max(1.9,devicePixelRatio))));
+  const resolution = detailResolution(scale);
   fullSize=resolution;
-  const yaw = -26 + detailTurn()*28 + hoverX*15 + (inspector.open?inspection.yaw:0);
-  const pitch = -8 - hoverY*12 + (inspector.open?inspection.pitch:0);
+  const yaw = -26 + detailTurn()*28 + hoverX*15 + inspection.yaw;
+  const pitch = -8 - hoverY*12 + inspection.pitch;
   const roll = 13 + hoverX*3;
   camera.style.transform = "translate3d(" + (w*.5+hoverX*9) + "px," + (h*.48+hoverY*6) +
     "px,0) translate(-50%,-50%) scale(" + scale + ")";
@@ -2299,7 +2322,7 @@ function animatePhone(time) {
     if(renderModel&&!inspector.open&&!stopArrival){
       const step=reduceMotion.matches?1:Math.min(48,lastTime?Math.max(0,time-lastTime):16)/950;
       previewSpread=Math.max(0,Math.min(1,previewSpread+(opening?step:-step)));
-      if(previewSpread>0)renderModel.boardView(ease(previewSpread),0,hoverX*10);
+      if(previewSpread>0)renderModel.boardView(ease(previewSpread),0,(hoverX*15+inspection.yaw)*ease(previewSpread),(inspection.pitch-hoverY*12)*ease(previewSpread));
       if(previewSpread!==(opening?1:0))schedulePhone();
     }
     lastTime = time;

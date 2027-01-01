@@ -1454,3 +1454,9 @@ body:has(#journeyWaves) footer {margin-inline:5.5%;max-width:45vw}
 @media(max-width:365px){
   #device .field-group {grid-column:1/-1}
 }
+
+/* The actual stage receives gestures. Leave vertical swipes for page scrolling. */
+#preview .preview-stage, #result .turntable, #next #orbit {
+  pointer-events:auto; touch-action:pan-y; cursor:grab; user-select:none;
+}
+#preview .preview-stage:active, #result .turntable:active, #next #orbit:active {cursor:grabbing}

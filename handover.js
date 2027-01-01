@@ -393,15 +393,18 @@ let stopArrival,deviceRect,phonePrint;
 function captureDevice(){
   detailMotion=null;
   if(kind.value==='phone')drawPreview();else positionGear(0,0,true);
+  renderModel?.sharpen();
   const source=renderModel?modelCanvas:byId('gearPreview').lastElementChild;
   deviceRect=(renderModel?modelCanvas:previewStage).getBoundingClientRect();
   for(const id of ['quoteDevice','planDevice']){
     const dest=byId(id),ctx=dest.getContext('2d');
-    dest.width=dest.height=800;
+    const size=!renderModel&&kind.value==='phone'?1280:source?.width||1024;
+    dest.width=dest.height=size;
+    dest.style.transform='';
     if(source && (renderModel||kind.value!=='phone')){
-      ctx.drawImage(source,0,0,800,800);
+      ctx.drawImage(source,0,0,size,size);
     }else{
-      ctx.translate(400,400);ctx.rotate(.22);
+      ctx.scale(size/800,size/800);ctx.translate(400,400);ctx.rotate(.22);
       ctx.beginPath();ctx.roundRect(-132,-265,264,530,47);
       ctx.fillStyle=preview.style.getPropertyValue('--paint')||'#778986';ctx.fill();
       ctx.strokeStyle='#1f2d32';ctx.lineWidth=5;ctx.stroke();ctx.clip();
@@ -441,10 +444,12 @@ function beginArrival(from,to){
     const curtain=document.createElement('div'),fly=document.createElement('canvas');
     curtain.className='arrival';
     const ribbons=copyWaves('arrival');
-    fly.width=fly.height=640;
+    const pixels=Math.min(1440,byId('quoteDevice').width);
+    fly.width=fly.height=pixels;
     curtain.append(ribbons,fly);
     document.body.append(curtain);
     const ctx=fly.getContext('2d');
+    ctx.scale(pixels/640,pixels/640);
     target.style.animation='none';
     const dest=target.getBoundingClientRect();
     target.style.visibility='hidden';
@@ -502,9 +507,65 @@ function priceGap(value,low,high,ceiling=false,offer=false){
   return lead+' is '+amount+(value>high?' above ':' below ')+target+'.';
 }
 
+// Redraw the selected mesh only while the pointer moves. Keep the pose
+// separate from the step-one camera so going back never changes the selection.
+let modelFrame,boardPose;
+function stopModelInput(){
+  cancelAnimationFrame(modelFrame);
+  modelFrame=0;
+}
+function enableModelInput(stage,display){
+  let drag=null,x=0,y=0,yaw=0,pitch=0;
+  function draw(){
+    modelFrame=0;
+    if(stopArrival||rotationFrame||!stage.getClientRects().length)return;
+    const blend=reduceMotion.matches?1:.27;
+    yaw+=(x-yaw)*blend;
+    pitch+=(y-pitch)*blend;
+    if(renderModel){
+      if(display.id==='quoteDevice'&&!byId('boardPanel').hidden&&boardPose)boardPose(yaw,pitch);
+      else renderModel.orbit(yaw,null,1,pitch);
+      const ctx=display.getContext('2d');
+      ctx.clearRect(0,0,display.width,display.height);
+      ctx.drawImage(modelCanvas,0,0,display.width,display.height);
+    }else display.style.transform='perspective(900px) rotateY('+yaw+'deg) rotateX('+pitch+'deg)';
+    if(Math.abs(x-yaw)+Math.abs(y-pitch)>.02)queue();
+  }
+  function queue(){
+    if(!modelFrame)modelFrame=requestAnimationFrame(draw);
+  }
+  stage.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    stopArrival?.();
+    stage.setPointerCapture(e.pointerId);
+    drag=[e.clientX,e.clientY,yaw,pitch];
+  };
+  stage.onpointermove=e=>{
+    if(!e.isPrimary||rotationFrame||stopArrival)return;
+    if(drag){
+      x=drag[2]+(e.clientX-drag[0])*.52;
+      if(!renderModel)x=Math.max(-55,Math.min(55,x));
+      y=Math.max(-42,Math.min(42,drag[3]+(drag[1]-e.clientY)*.38));
+    }else{
+      if(e.pointerType!=='mouse'||reduceMotion.matches)return;
+      const rect=stage.getBoundingClientRect();
+      x=((e.clientX-rect.left)/rect.width-.5)*42;
+      y=(.5-(e.clientY-rect.top)/rect.height)*32;
+    }
+    queue();
+  };
+  function rest(){
+    if(drag)return;
+    x=y=0;
+    queue();
+  }
+  stage.onlostpointercapture=()=>{drag=null;rest()};
+  stage.onpointerleave=rest;
+}
 let rotationFrame;
 function endRotation(){
   cancelAnimationFrame(rotationFrame);
+  rotationFrame=0;
 }
 // Keep safety instructions visible. Routine advice belongs with the price notes.
 function placeAdvice(urgent){
@@ -514,6 +575,8 @@ function placeAdvice(urgent){
 }
 function setupComparison(input,prices){
   const page=byId('result'),display=byId('quoteDevice'),rotate=byId('turnDevice');
+  enableModelInput(display.parentElement,display);
+  enableModelInput(byId('orbit'),byId('planDevice'));
   const blocked=Boolean(prices.risk||prices.manual);
   const {resale,recycling,scrap}=prices;
   placeAdvice(blocked||Boolean(scrap?.proxy));
@@ -542,6 +605,7 @@ function setupComparison(input,prices){
       renderModel.orbit(angle);
       ctx.clearRect(0,0,display.width,display.height);
       ctx.drawImage(modelCanvas,0,0,display.width,display.height);
+      rotationFrame=0;
       if(reduceMotion.matches)rotate.dataset.reverse=rotate.dataset.reverse?'':'1';
       else if(fraction<1)rotationFrame=requestAnimationFrame(draw);
     };
@@ -666,7 +730,7 @@ function setupBoard(input,prices){
   panel.hidden=views.hidden=byId('boardPlan').hidden=true;
   route.hidden=!enabled;
   page.classList.remove('boardOpen');
-  boardArrival=boardDeparture=null;
+  boardPose=boardArrival=boardDeparture=null;
   if(!enabled)return;
   const board=prices.board||boardReference(input,[]);
   const phone=input.kind==='phone',buyer=board.buyer;
@@ -727,7 +791,7 @@ function setupBoard(input,prices){
       renderModel.boardView(position,material);
       ctx.clearRect(0,0,display.width,display.height);
       ctx.drawImage(modelCanvas,0,0,display.width,display.height);
-      if(t<1)rotationFrame=requestAnimationFrame(frame);
+      rotationFrame=t<1?requestAnimationFrame(frame):0;
     };
     rotationFrame=requestAnimationFrame(frame);
   }
@@ -856,6 +920,7 @@ function setupBoard(input,prices){
     btn.onclick=()=>{if(active()){stopArrival?.();toggle(false)}select()};
   }
   boardArrival=()=>{if(active())move(1)};
+  boardPose=(yaw,pitch)=>renderModel.boardView(position,material,yaw,pitch);
   boardDeparture=t=>renderModel.boardView(position*(1-ease(ramp(t,0,.68))),material,Math.sin(t*Math.PI)*24);
   if(intent.getAttribute('aria-pressed')==='true')toggle(true);
   else route.setAttribute('aria-pressed','false');

@@ -911,7 +911,7 @@ function homePreview(key){
 }
 function flatPreview(key,variant,yaw,pitch,roll){
   const {vertices:v,indices}=accessoryMesh(key,variant);
-  const size=704,out=previewCanvas(size);
+  const size=variant?1024:896,out=previewCanvas(size);
   out.width=out.height=size;
   const ctx=out.getContext('2d'),pixels=ctx.createImageData(size,size);
   const depth=new Float32Array(size*size).fill(-Infinity);
