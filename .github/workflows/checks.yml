@@ -20,5 +20,3 @@ jobs:
       - run: ONNXRUNTIME_NODE_INSTALL=skip npm ci
       - run: npm test
       - run: node tools/build.mjs
-      - if: github.event_name == 'push'
-        run: node tools/check-olx.mjs --all

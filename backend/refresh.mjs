@@ -1,3 +1,4 @@
+import {appendFileSync} from 'node:fs';
 import {readOlx} from './olx.mjs';
 import {sources} from './sources.mjs';
 import {openStore} from './store.mjs';
@@ -28,17 +29,20 @@ async function readPage(feed){
   }finally{await browser.close()}
 }
 const db=openStore();
-let count=0;
+let count=0,olxAttempts=0,olxFeeds=0,olxPrices=0;
 for(const feed of sources){
   if(process.argv.includes('--recovery') && !feed.render && !feed.url.includes('s24-ultra') && !feed.url.includes('ibjarates') && !feed.url.includes('hakimieco'))continue;
   if(process.argv.includes("--other") && !feed.tech && !feed.render)continue;
   const prior=db.prepare('select * from refresh_log where feed=?').get(feed.url);
   if(!process.argv.includes('--force') && prior && Date.now()-prior.attempted<(prior.status==='ok'?12:1)*3600000) continue;
+  const olx=feed.source==='OLX India';
+  if(olx)olxAttempts++;
   let status='ok';
   try{
     const rows=feed.parse(await readPage(feed));
     await indexPage(db,feed,rows);
     count+=rows.length;
+    if(olx){olxFeeds++;olxPrices+=rows.length;}
     console.log(feed.source,rows.length,rows[0].label,rows[0].low);
   }catch(error){
     status=error.message.slice(0,130);
@@ -48,4 +52,10 @@ for(const feed of sources){
   await delay(450);
 }
 console.log('Indexed',count,'observations');
+if(olxAttempts){
+  const message='OLX India returned '+olxPrices+' comparable listings across '+olxFeeds+' of '+olxAttempts+' requested feeds.';
+  console.log(message);
+  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+'\n');
+  if(process.env.GITHUB_ACTIONS&&!olxFeeds)console.warn('::warning::No OLX listings found. Existing prices retain their original expiry.');
+}
 db.close();

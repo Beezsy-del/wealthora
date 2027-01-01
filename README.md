@@ -4,6 +4,12 @@ Open [the local site](http://127.0.0.1:4173) after running `npm start` from this
 
 The homepage and sample calculator also work by opening index.html. That mode skips the trained models and local market records. The loading screen waits for styles and the first rendered frames. On a slow connection it offers a reload after 20 seconds. The language model loads on the first request with damage notes.
 
+## Releasing changes
+
+Start each change on a fresh branch from main. Push the branch and open a pull request. The verify check runs tests and builds the static assets without publishing. Obtain the owner’s explicit approval before merging into main or deploying manually. Only main is enabled for automatic Vercel deployments. Price refreshes run separately and do not deploy code.
+
+The OLX feed reader requires curl on the refresh machine. Run `node tools/check-olx.mjs` to test three public listing pages without writing prices. Add `--all` to check all configured OLX feeds. A page with no matching items cannot replace previous prices. A failed request never extends a price’s lifetime.
+
 ## Choosing a route
 
 The main comparison starts with a device and its condition. Explore parts opens the same journey with recovery selected. Step 2 carries the highlighted estimate through to Step 3. Phone resale shows phone buyers. Accessory resale provides a message to copy because the directory has no verified accessory resale outlets. Recycling shows drop-offs. Parts recovery separates buyer enquiries from drop-off options. Switching routes rebuilds the checklist. Returning to the same route keeps progress. The app never sends a buyer message.
