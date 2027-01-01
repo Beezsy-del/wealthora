@@ -384,7 +384,7 @@
           <div class="fieldTitle" id="conditionTitle">Condition</div>
           <div id="conditionOptions" role="group" aria-labelledby="conditionTitle" aria-describedby="conditionError"></div>
           <select id="condition" class="dataSelect" tabindex="-1" aria-hidden="true"><option value="">Choose a condition</option><option>Working</option><option>Damaged</option><option value="Battery risk">Swollen, hot or leaking battery</option></select>
-          <p class="conditionHint" id="conditionHint"></p>
+          <p class="conditionHint" id="conditionHint" aria-live="polite"></p>
         </div>
         <div class="wide noteField">
           <label for="notes">Damage notes <em>(optional)</em></label>
@@ -440,6 +440,7 @@
             <strong></strong><small></small><b hidden>Higher</b>
           </button>
         </div>
+        <details id="quoteEvidence" hidden><summary></summary><p></p></details>
         <details id="priceBasis" hidden><summary></summary><p></p><div id="contextPrices"></div></details>
         <button id="boardRoute" aria-pressed="false" hidden><span>Parts &amp; metals</span><strong></strong></button>
         <section id="boardPanel" hidden aria-label="Board estimate">

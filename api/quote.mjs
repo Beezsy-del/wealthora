@@ -1,3 +1,4 @@
+import {insights} from '../backend/pricing-insights.mjs';
 import {hostedStore,allow} from '../backend/hosted.mjs';
 import {retrieve} from '../backend/market.mjs';
 import pricing from '../pricing.js';
@@ -29,15 +30,15 @@ export async function evaluate(input,lookup,interpret=classify){
 
   let grade=pricing.gradeNotes(input.notes);
   let method='rules';
-  if(input.notes.trim()){
+  if(input.notes.trim() && grade!=='clean'){
     try{
       const detected=await interpret(input.notes);
-      if(detected==='unsafe' || grade==='unknown' || (grade==='minor' && detected==='major')){grade=detected;method=head.name;}
+      if(detected==='unsafe' || grade==='unknown' || detected===grade){grade=detected;method=head.name;}
     }catch{ method="backup rules (model unavailable)"; }
   }
   if(grade==='unsafe'||(input.kind==='power' && grade==='major')) return {risk:true};
   const context=await lookup?.(input)??{};
-  return {board:context.board,comparison:context.comparison,askCount:context.askCount,benchmark:context.benchmark,scrap:context.scrap,sources:context.sources??[],...pricing.quote(input,{...context,curves:model.curves,grade}),method,
+  return {insights:insights(input,context),board:context.board,comparison:context.comparison,askCount:context.askCount,benchmark:context.benchmark,scrap:context.scrap,sources:context.sources??[],...pricing.quote(input,{...context,curves:model.curves,grade}),method,
     matches:context.count??0,updated:context.updated??[]};
 }
 export default async function handler(req,res){
