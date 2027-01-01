@@ -59,3 +59,93 @@ async function loadParts(key,variant='',priority='high'){
     return modelRequests.get(id);
   }));
 }
+
+// Home meshes live on the GPU. Retain only a bounded set of prepared
+// variants in CPU memory, with the selected category first in line.
+const meshCache=new Map(),sentParts=new Set();
+const meshLimit=(navigator.deviceMemory<=4?24:48)*1024*1024;
+let meshBytes=0,meshWorker=null,workerFailed=false;
+const meshQueue=[];
+let building=null;
+const meshId=(key,variant)=>key+'/'+(variant||'');
+function takeMesh(key,variant=''){
+  const id=meshId(key,variant);
+  const hit=meshCache.get(id);
+  if(!hit)return accessoryMesh(key,variant);
+  meshCache.delete(id);
+  meshBytes-=hit.vertices.byteLength+hit.indices.byteLength;
+  return hit;
+}
+function stopWorker(){
+  clearTimeout(building?.timeout);
+  workerFailed=true;
+  meshWorker?.terminate();
+  meshWorker=null;
+  building?.resolve();
+  building=null;
+  for(const job of meshQueue.splice(0))job.resolve();
+}
+function pumpMeshes(){
+  if(building||!meshQueue.length||workerFailed)return;
+  try{
+    if(!meshWorker){
+      meshWorker=new Worker('mesh-worker.js');
+      meshWorker.onerror=stopWorker;
+      meshWorker.onmessageerror=stopWorker;
+      meshWorker.onmessage=({data})=>{
+        const job=building;
+        if(!job)return;
+        clearTimeout(job.timeout);
+        building=null;
+        if(data.image){
+          const image=document.createElement('canvas');
+          image.width=data.image.width;
+          image.height=data.image.height;
+          image.getContext('2d').drawImage(data.image,0,0);
+          data.image.close();
+          const variants=[...homeImages.keys()].filter(k=>k.includes('/'));
+          if(job.variant&&variants.length>=10)homeImages.delete(variants[0]);
+          homeImages.set(job.variant?meshId(job.key,job.variant):job.key,image);
+          job.resolve();
+          pumpMeshes();
+          return;
+        }
+        meshBytes+=data.vertices.byteLength+data.indices.byteLength;
+        meshCache.set(job.id,data);
+        while(meshBytes>meshLimit){
+          const [old,mesh]=meshCache.entries().next().value;
+          meshBytes-=mesh.vertices.byteLength+mesh.indices.byteLength;
+          meshCache.delete(old);
+        }
+        job.resolve();
+        pumpMeshes();
+      };
+    }
+    building=meshQueue.shift();
+    const {key,variant,flat}=building;
+    const parts=[];
+    for(const id of modelParts(key,variant)){
+      if(sentParts.has(id))continue;
+      parts.push([id,loadedModels.get(id)]);
+      sentParts.add(id);
+    }
+    building.timeout=setTimeout(stopWorker,8000);
+    meshWorker.postMessage({key,variant,parts,flat});
+  }catch{stopWorker()}
+}
+function queueMesh(key,variant='',urgent=false,flat=false){
+  const id=(flat?'flat:':'')+meshId(key,variant);
+  if(workerFailed||!globalThis.Worker||location.protocol==='file:'||key==='phone'||meshCache.has(id)||!modelReady(key,variant))return;
+  if(building?.id===id)return building.ready;
+  const index=meshQueue.findIndex(job=>job.id===id);
+  if(index!==-1){
+    const job=meshQueue[index];
+    if(urgent)meshQueue.unshift(...meshQueue.splice(index,1));
+    return job.ready;
+  }
+  const job={id,key,variant,flat};
+  job.ready=new Promise(resolve=>{job.resolve=resolve});
+  if(urgent)meshQueue.unshift(job);else meshQueue.push(job);
+  pumpMeshes();
+  return job.ready;
+}

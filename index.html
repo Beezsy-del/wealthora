@@ -267,6 +267,7 @@
         <div class="copy">
           <h1 tabindex="-1" aria-live="polite"><span class="line"><span class="lift" id="question">What’s your</span></span> <span class="line"><span class="lift" id="objectName"><b id="subject">phone worth</b>?</span></span></h1>
           <p id="intro"></p>
+    <button id="motionChoice" hidden aria-pressed="false">Play animations</button>
           <div id="picker" role="group" aria-label="Choose your device"></div>
           <div class="heroActions" id="heroActions"><a id="compareAction" class="button" href="#details">Compare values <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a id="heroMaterials" href="#details"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> Explore parts</a></div>
         </div>
@@ -505,6 +506,7 @@
       <div id="planDesk">
         <div id="planSwitch" role="group" aria-label="Handover views">
           <button id="guideTab" aria-controls="prepList">Checklist</button>
+          <button id="doorTab" aria-controls="doorstep" aria-pressed="false">Doorstep</button>
           <button id="optionsTab" aria-controls="pickup">Find a buyer</button>
         </div>
         <div id="prepList">
@@ -523,6 +525,13 @@
           <p id="holdAdvice" hidden data-erase="Keep the device. Contact the maker or a verified data destruction specialist. Ask for witnessed destruction and a certificate. A broken screen or an empty folder is no proof of erasure. Never give a middleman your unlock code."></p>
         </section>
         </div>
+        <section id="doorstep" hidden>
+          <div class="planHeading"><h2>Doorstep collection</h2><span>Bengaluru</span></div>
+          <h3 id="doorProvider"></h3>
+          <p id="doorInfo"></p>
+          <a class="button" id="doorLink" target="_blank" rel="noopener noreferrer"></a>
+          <p class="doorPrivacy">Check your PIN code and confirm fees with the provider. Enter your address only on their site. No pickup has been booked.</p>
+        </section>
         <div id="pickup" hidden>
         <section id="boardPlan" hidden><h3>Board recovery</h3><p></p><a target="_blank" rel="noopener noreferrer">Check buyer rate ↗</a></section>
         <div id="scrapQuote">

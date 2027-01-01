@@ -166,6 +166,9 @@ function preparePlan(input,route){
   byId('prepList').hidden=risk;
   byId('planSwitch').hidden=risk;
   byId('pickup').hidden=true;
+  byId('doorstep').hidden=true;
+  byId('doorTab').onclick=null;
+  byId('doorLink').removeAttribute('href');
   byId('mapOptions').open=false;
   byId('batteryAdvice').open=risk;
   byId('batteryAdvice').querySelector('summary').textContent=risk?'Safe handling':'Battery safety';
@@ -203,14 +206,34 @@ function preparePlan(input,route){
   const destination=privateSale?'Find a buyer':boardMode?'Recovery options':sell?'Phone buyers':'Nearby options';
   options.textContent=destination;
   let current=0;
-  function changeView(pickup){
-    if(pickup&&hold.checked)return;
-    guide.setAttribute('aria-pressed',!pickup);
+  const door=byId('doorTab'),doorLink=byId('doorLink');
+  const phoneService=phone&&!boardMode&&route!=='review';
+  const provider=phoneService?'Cashify':'Zolopik';
+  const doorTitle=phoneService?(sell?'Phone resale':'Phone recycling'):'E-waste pickup';
+  byId('doorProvider').textContent=doorTitle+' · '+provider;
+  byId('doorInfo').textContent=phoneService?(sell?
+    'Choose your phone and a pickup slot. Confirm the final price after inspection.':
+    'Check whether your phone qualifies for collection and confirm the recycling terms.'):
+    privateSale?'This is a recycling option. For private resale, use Find a buyer. Check whether a single item qualifies for pickup.':
+    boardMode?'Ask whether they accept a single intact device for recovery. Confirm the net payment before collection.':
+    'Confirm they accept this item on its own and ask what you will receive after collection.';
+  doorLink.textContent='Check pickup with '+provider+' ↗';
+  doorLink.href=phoneService?'https://www.cashify.in/'+(sell?'sell-old-mobile-phone-in-bangalore':'recycle-old-mobile-phone'):
+    'https://zolopik.com/services/sell-e-waste-online/';
+  let doorstep=false;
+  function changeView(pickup,home=false){
+    if((pickup||home)&&hold.checked)return;
+    doorstep=home;
+    guide.setAttribute('aria-pressed',!pickup&&!home);
     options.setAttribute('aria-pressed',pickup);
+    door.setAttribute('aria-pressed',home);
+    byId('doorstep').hidden=!home;
     byId('pickup').hidden=!pickup;
-    byId('prepList').hidden=pickup;
+    byId('prepList').hidden=pickup||home;
     if(!pickup)mapPermission(false);
+    byId('visitTitle').textContent=home?provider+' · Doorstep':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
   }
+  door.onclick=()=>changeView(false,true);
   guide.onclick=()=>changeView(false);
   options.onclick=()=>changeView(true);
   changeView(false);
@@ -253,7 +276,7 @@ function preparePlan(input,route){
     byId('taskCount').textContent=done+' done';
     byId('orbitFill').style.strokeDashoffset=100-100*done/steps.length;
     byId('planSummary').textContent=hold.checked?'Paused · Keep your device':complete?'✓ Checklist complete':done+' of '+steps.length+' tasks complete';
-    options.disabled=hold.checked;
+    door.disabled=options.disabled=hold.checked;
     byId('directory').hidden=hold.checked||privateSale;
     byId('planFoot').hidden=hold.checked;
     byId('scrapQuote').hidden=hold.checked||sell;
@@ -261,7 +284,7 @@ function preparePlan(input,route){
     byId('boardPlan').hidden=hold.checked||!boardMode;
     if(hold.checked)changeView(false);
     page.classList.toggle('complete',complete);
-    byId('visitTitle').textContent=privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
+    byId('visitTitle').textContent=doorstep?provider+' · Doorstep':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
     byId('visitDetail').textContent='Private text file · Delete on shared computers';
     showTask(current);
   };
@@ -353,7 +376,7 @@ function preparePlan(input,route){
   byId('savePlan').onclick=()=>{
     if(hold.checked)return;
     const b=branches[selected];
-    const locationLines=privateSale?['Buyer enquiry',byId('buyerDraft').textContent]:
+    const locationLines=doorstep?['Doorstep collection',byId('doorProvider').textContent,byId('doorInfo').textContent,doorLink.href]:privateSale?['Buyer enquiry',byId('buyerDraft').textContent]:
       [...(boardMode?['Recycling drop-off only. Confirm recovery payment separately.',byId('scrapEnquiry').textContent]:[]),b.name,b.address,b.phone,directions(b),b.source,...(sell?[]:['Scrap enquiries: https://zolopik.com/services/sell-e-waste-online/'])];
     const lines=['Wealthora',destinations[route][1],title,input.condition,byId('planEstimate').textContent,...(boardMode?[byId('boardPlan').querySelector('h3').textContent,byId('boardPlan').querySelector('p').textContent]:[]),'',...steps.map(([label,hint],i)=>
       (tasks.children[i].firstChild.checked?'[x] ':'[ ] ')+label+' — '+hint),'',...locationLines,'Call first to confirm acceptance. No appointment has been made.'];

@@ -33,8 +33,12 @@ function ink(label){
   if(id<0)throw Error('Missing print '+label);
   return 32+id;
 }
+function previewCanvas(size){
+  if(typeof document==='undefined')return new OffscreenCanvas(size,size);
+  return document.createElement('canvas');
+}
 function labelAtlas(){
-  const sheet=document.createElement("canvas");
+  const sheet=previewCanvas(2048);
   sheet.width=sheet.height=2048;
   const pen=sheet.getContext('2d');
   pen.textAlign='center';pen.textBaseline='middle';
@@ -258,7 +262,7 @@ function accessoryMesh(name,variant=""){
       [w,h,r,2,1],[w-2,h-2,r-1,1,2],[w-2,h-2,r-1,-11,16]]);
     body(0,0,-10,w-1,h-1,2,r,0);
     body(0,wide?h*.19:0,-5,w*.87,h*.29,10,2,insert);
-    const pads=wide?4:10;
+    const pads=wide?4:12;
     for(let i=0;i<pads;i++)body((i-(pads-1)/2)*w*.76/pads,wide?h*.05:-h*.14,-3,w*.36/pads,1,6,.4,4);
   }
   function typeC(length){
@@ -330,6 +334,15 @@ function accessoryMesh(name,variant=""){
       const mat=accent?18:!variant&&special?28:magic?15:easy?round?31:23:darkKeys?special?28:16:special?23:17;
       if(mechanical){
         setGroup(1);
+        // Stabilizer bar, slider guides and switch housing below wide keys.
+        if(w>72){
+          const span=w*.68;
+          body(cx,cy+7,14,span,2.2,2.2,1,1);
+          for(const sign of [-1,1]){
+            body(cx+sign*span/2,cy,15,11,19,10,2,16,1);
+            body(cx+sign*span/2,cy,21,7,12,7,1,23,1);
+          }
+        }
         body(cx,cy,17,23,23,14,3,18,1);
         body(cx,cy,24,15,5,7,1,ivory,.4);
         body(cx,cy,24,5,15,7,1,ivory,.4);
@@ -366,6 +379,9 @@ function accessoryMesh(name,variant=""){
         }
       }
       if(k==='F'||k==='J')body(cx,cy+h*.28,top+.65,12,1.6,1.5,.8,darkKeys?23:29);
+      if(easy){
+        for(let dot=0;dot<j;dot++)disk(cx+(dot-(j-1)/2)*4,cy+10,top+.12,1.15,.65,2);
+      }
       if(k==='caps')disk(cx-w*.31,cy-8,top+.5,2.2,1.5,19);
       if(easy)disk(cx,cy-7,top+.4,1.6,1,0);
       if(i===1&&/^[0-9]$/.test(k)&&!full){
@@ -468,6 +484,12 @@ function accessoryMesh(name,variant=""){
         const radius=55-2*Math.pow(ax,8)+.95*Math.cos(56*a);
         return [ax*15,cy+radius*Math.cos(a),z+radius*Math.sin(a)];
       },master?29:16,336,9);
+      if(!wired&&!compact){
+        place(0,-266,-11,pi/2,0,0,()=>socket(42,2));
+        for(const sign of [-1,1])place(sign*19,cy,z,0,pi/2,0,()=>{
+          turned(0,0,0,[[9,0],[11,1,29],[15,1,2],[17,0,29],[34,0,28],[38,1,1],[43,1,2]],72);
+        });
+      }
       if(!compact&&!wired){
         const top=master?126:96;
         body(0,-33,top,23,33,6,11,0,3);
@@ -519,9 +541,20 @@ function accessoryMesh(name,variant=""){
     disk(0,171,87,5,3,2);disk(0,171,89,3.5,2,19);
     body(0,143,83,87,6,5,3,23,2);
     if(!variant||samsung||boat)print(0,200,88.4,samsung?123:66,39,samsung?'SAMSUNG':boat?'boAt':'w.',pro||boat);
-    body(0,260,0,56,3,19,1,1);
-    body(0,262,0,49,2,14,1,0);
-    for(let j=0;j<5;j++)body(53+10*j,260,0,5,3,6,1,2);
+    place(0,260,0,-pi/2,0,0,()=>{
+      socket(54,2);
+      if(!samsung&&!boat)for(const x of [-56,54,65,76]){
+        disk(x,0,0,3.5,1.2,1);
+        disk(x,0,.8,2.8,1,20);
+      }
+    });
+    if(variant==='airpods'){
+      // Paired openings on the right flank of the case for a wrist strap.
+      place(203,185,0,0,pi/2,0,()=>{
+        body(0,0,0,46,20,3,10,29,1);
+        for(const sign of [-1,1])disk(12*sign,0,1.6,6,1.5,2);
+      });
+    }
     for(let i=begin;i<v.length;i+=10){
       const occlusion=Math.hypot(v[i+3],v[i+4],v[i+5]);
       v[i]*=w;v[i+2]*=d;v[i+3]/=w;v[i+5]/=d;
@@ -568,6 +601,8 @@ function accessoryMesh(name,variant=""){
       body(w/2,-197,0,8,68,24,4,2,4);
       body(w/2+4,-197,0,4,59,19,2,28,2);
       setGroup(0);port(-57,h/2,7,85,27);port(57,h/2,7,85,27);
+      port(0,h/2,-27,39,2);
+      for(const x of [-57,57])print(x,h/2-27,d/2+.8,35,14,'OUT',true);
       setGroup(4);print(0,216,d/2+.6,123,36,'20 000 mAh',true);
     }
   }
@@ -857,21 +892,36 @@ const gearScenes={
 // A software depth buffer keeps legends, sockets and curved shells in order.
 let fallbackInk;
 const homeImages=new Map();
+function formPose(key,variant){
+  let [yaw,pitch,roll,size]=gearScenes[key].poses[0];
+
+    if(key==="keyboard")[yaw,pitch,roll,size]=[-7,-16,-11,.65];
+    if(variant==="controller")[yaw,pitch,roll,size]=[-15,-12,10,.69];
+    if(variant==="magicMouse")[yaw,pitch,roll]=[-29,-19,19];
+    if(variant==="master")[yaw,pitch,roll]=[29,-18,-18];
+    if(key==="power")[yaw,pitch,roll]=[-22,23,-15];
+    if(key==="other" && variant!=="cable" && variant!=="controller")[yaw,pitch,roll,size]=[-25,16,22,.75];
+  if( ['flash','dongle'].includes(variant))[yaw,pitch,roll]=[-32,-24,21];
+  if(variant==='adapter')[yaw,pitch,roll,size]=[-31,29,21,.69];
+  return [yaw,pitch,roll,size];
+}
 function homePreview(key){
   if(!homeImages.has(key))homeImages.set(key,flatPreview(key,"",...gearScenes[key].poses[0]));
   return homeImages.get(key);
 }
 function flatPreview(key,variant,yaw,pitch,roll){
   const {vertices:v,indices}=accessoryMesh(key,variant);
-  const out=document.createElement('canvas'),size=704;
+  const size=704,out=previewCanvas(size);
   out.width=out.height=size;
   const ctx=out.getContext('2d'),pixels=ctx.createImageData(size,size);
   const depth=new Float32Array(size*size).fill(-Infinity);
-  fallbackInk??=labelAtlas().getContext('2d').getImageData(0,0,2048,2048).data;
+  try{fallbackInk??=labelAtlas().getContext('2d').getImageData(0,0,2048,2048).data}
+  catch{fallbackInk=false}
   const colors=['111516','acb5c1','32383e','bf7543','e8b440','a7bcb5','232439','191b18','284b40','343c40','222222','181718','747678','ffffff','61655f','f8fbff','262b31','eee9db','fa7026','68eaba','151818','fafbff','192632','bbbcb8','e8e8de','365049','9483c2','275369','484f5a','c7ccd4','25272b','f4c33d'];
   colors[24]=variant==='magicMouse'?'fafaff':variant==='compactMouse'?'565962':'36383b';
   const mouseLabel=ink(!variant?'w.':variant==='magicMouse'?'Apple':variant==='wiredMouse'?'~DELL':'~logi')-32;
   function sampleInk(tile,x,y){
+    if(!fallbackInk)return null;
     const px=tile%16*128+Math.min(127,Math.max(0,Math.floor(x*128)));
     const py=Math.floor(tile/16)*128+Math.min(127,Math.max(0,Math.floor(y*128)));
     const offset=4*(px+2048*py);

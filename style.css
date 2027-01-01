@@ -1320,3 +1320,13 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
 #modelStatus:has(button[hidden])::before {content:'';width:12px;height:12px;border-radius:50%;border:2px solid #ffffff66;border-top-color:#fff;animation:loadingModel .8s linear infinite}
 @keyframes loadingModel {to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#modelStatus::before{animation:none!important}}
+#doorstep {padding:2px 0 12px}
+#doorstep h3 {margin:20px 0 8px;font-size:20px;letter-spacing:-.025em}
+#doorstep p {font-size:16px;line-height:1.5;margin:10px 0 18px}
+#doorstep .doorPrivacy {font-size:14px;color:#47584f;margin:14px 0 0}
+#doorstep .button {font-size:16px;min-height:44px;padding:13px 20px}
+#planSwitch button {padding-inline:6px;line-height:1.12}
+#motionChoice {font-size:13px;border:1px solid currentColor;border-radius:30px;padding:9px 13px}
+
+#motionChoice{margin-top:6px;color:var(--dark)}
+@media(max-width:430px){#planSwitch button{font-size:13px}}

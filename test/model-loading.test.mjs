@@ -9,7 +9,7 @@ const originals=runInNewContext(readFileSync('sculpts.js','utf8')+';shells');
 function loader(fetch){
   return runInNewContext(assets.get('model-loader.js')+
     '\n;({modelFiles,modelReady,loadParts,loadedModels})',
-    {fetch,AbortSignal,DecompressionStream,Uint8Array,Response});
+    {fetch,navigator:{},AbortSignal,DecompressionStream,Uint8Array,Response});
 }
 
 test('All seven production files recover every sample and original coordinate',async()=>{
