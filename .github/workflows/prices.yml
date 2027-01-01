@@ -3,13 +3,18 @@ on:
   schedule:
     - cron: '17 2,14 * * *'
   workflow_dispatch:
+    inputs:
+      recovery:
+        description: Limit this run to recovery sources
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: public-prices
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +23,7 @@ jobs:
         with:
           node-version: 24
       - run: ONNXRUNTIME_NODE_INSTALL=skip npm ci
-      - run: node backend/refresh.mjs --force
+      - run: node backend/refresh.mjs --force ${{ inputs.recovery && '--recovery' || '' }}
       - run: node backend/export-market.mjs
       - uses: actions/upload-artifact@v4
         with:
@@ -28,15 +33,19 @@ jobs:
   publish:
     needs: collect
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v4
         with:
           name: market
+          path: backend
       - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release view public-prices || gh release create public-prices --title "Public market data" --notes "Price observations only. No user records." --latest=false
-          gh release upload public-prices prices.json.gz --clobber
+          MARKET_URL: ${{ vars.MARKET_URL }}
+          MARKET_KEY: ${{ vars.MARKET_KEY }}
+          MARKET_WRITE_TOKEN: ${{ secrets.MARKET_WRITE_TOKEN }}
+        run: node backend/publish.mjs

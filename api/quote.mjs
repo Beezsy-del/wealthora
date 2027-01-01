@@ -42,6 +42,6 @@ export async function evaluate(input,lookup,interpret=classify){
 }
 export default async function handler(req,res){
   if(!allow(req,res,'POST'))return;
-  try{res.status(200).json(await evaluate(req.body,input=>retrieve(hostedStore(),input)));}
+  try{res.status(200).json(await evaluate(req.body,async input=>retrieve(await hostedStore(res),input)));}
   catch(error){res.status(error instanceof TypeError?400:503).end();}
 }

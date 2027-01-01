@@ -10,7 +10,7 @@ const rows=db.prepare('select feed,checked,payload,embedding from price_index wh
   .filter(({payload})=>{
     const item=JSON.parse(payload);
     return /^https:\/\//.test(item.url)&&!/@|\d{9}/.test(item.label);
-  }).map(({checked,payload,embedding})=>[checked,payload,Buffer.from(embedding).toString('base64')]);
+  }).map(({feed,checked,payload,embedding})=>[checked,payload,Buffer.from(embedding).toString('base64'),feed]);
 if(!rows.length)throw Error('No public prices to publish');
 writeFileSync(new URL('./prices.json.gz',import.meta.url),gzipSync(JSON.stringify(rows)));
 console.log('Exported public records',rows.length);

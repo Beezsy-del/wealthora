@@ -106,7 +106,9 @@ Download the [used device ZIP](https://www.kaggle.com/datasets/ahsan81/used-hand
 
 ## Hosting boundary
 
-The Vercel build publishes only the assets listed in tools/build.mjs. Its API loads the public market snapshot into a read-only SQLite database in memory. Prices expire using the same checks as the local site. Run `node backend/export-market.mjs` after refreshing to generate backend/prices.json.gz. This excludes private imports, history and logs. Never commit the working SQLite files or customer data. This is a demonstration, not a collection or payment service.
+The Vercel build publishes only the assets listed in tools/build.mjs. The deployed API reads 384-dimensional price vectors from Supabase and caches them in read-only SQLite for up to 15 minutes. On connection failure it keeps the last working cache or loads the bundled public snapshot. The X-Market-Source header identifies the source. GitHub Actions checks public pages twice daily. Each successful feed replaces its old rows in one transaction. Failed feeds expire normally.
+
+For a separate deployment, apply the migration in supabase/migrations after replacing WRITE_DIGEST with a SHA-256 digest of a fresh high-entropy token. Save the original token only as the GitHub Actions secret MARKET_WRITE_TOKEN. Set MARKET_URL and MARKET_KEY to the project URL and publishable key in both Actions variables and Vercel production settings. The web server has no publishing token. Supabase stores public prices only. Prices expire using the same checks as the local site. Run `node backend/export-market.mjs` after refreshing to generate backend/prices.json.gz. This excludes private imports, history and logs. Never commit the working SQLite files or customer data. This is a demonstration, not a collection or payment service.
 
 ### How the 3D previews work
 
