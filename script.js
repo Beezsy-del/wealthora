@@ -1432,7 +1432,8 @@ function createRenderer(canvas) {
   const isPower=uniform("isPower");
   const mouseMode=uniform("mouseMode"),mousePrint=uniform("mousePrint");
   const orientation=uniform("landscape");
-  const colors={jade:[.16,.47,.38], orange:[.86,.35,.16], gold:[.82,.66,.42], aqua:[.12,.54,.58]};
+  // The hero phone uses anodised tangerine. Selected finishes take precedence.
+  const defaultTint=[.98,.32,.075];
   const aspect=uniform("aspect"),overscan=uniform("overscan");
   let phoneAspect=1;
   gl.uniform1f(aspect,1);
@@ -1485,7 +1486,7 @@ function createRenderer(canvas) {
   function render(yaw,pitch,roll,x,y,scale){
     const key=kind.value;
     const view={key,variant:key==="phone"||byId("details").hidden?"":preview.dataset.variant,yaw,pitch,roll,x,y,scale,points:positions.slice(),turns:angles.slice(),
-      tint:previewTint || colors[categories[key].color] || colors.jade};
+      tint:previewTint || defaultTint};
     if(change && activeKey && (activeKey!==key || transition?.owner!==change)){
       const direction=change.dir;
       const returning=displayed.find(item=>item.view.key===key);
