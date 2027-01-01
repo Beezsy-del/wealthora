@@ -9,7 +9,7 @@ const originals=runInNewContext(readFileSync('sculpts.js','utf8')+';shells');
 function loader(fetch){
   return runInNewContext(assets.get('model-loader.js')+
     '\n;({modelFiles,modelReady,loadParts,loadedModels})',
-    {fetch,AbortSignal,DecompressionStream,Uint8Array,Response});
+    {fetch,navigator:{},AbortSignal,DecompressionStream,Uint8Array,Response});
 }
 
 test('All seven production files recover every sample and original coordinate',async()=>{
@@ -45,4 +45,15 @@ test('Failed downloads never cache a partial mesh and can be retried',async()=>{
   await loadParts('mouse');
   assert.equal(modelReady('mouse'),true);
   assert.equal(count,2);
+});
+
+test('Recently displayed brands can be reused while homepage buffers leave the cache',()=>{
+  const {meshCache,takeMesh}=runInNewContext(assets.get('model-loader.js')+
+    '\n;({meshCache,takeMesh})',{navigator:{}});
+  const mesh={vertices:new Float32Array(3),indices:new Uint16Array(3)};
+  for(const id of ['mouse/master','mouse/magicMouse','mouse/'])meshCache.set(id,mesh);
+  assert.equal(takeMesh('mouse','master'),mesh);
+  assert.equal(takeMesh('mouse'),mesh);
+  assert.deepEqual([...meshCache.keys()],['mouse/magicMouse','mouse/master']);
+  assert.equal(takeMesh('mouse','master'),mesh);
 });

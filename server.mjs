@@ -8,7 +8,7 @@ import {retrieve,current,search} from './backend/market.mjs';
 import {openStore,lookup} from './backend/store.mjs';
 const db=openStore();
 const meshes=modelAssets();
-const assets=['index.html','style.css','data.js','script.js','pricing.js','logos.js','gear.js','sculpts.js','handover.js','boot.js'];
+const assets=['index.html','style.css','data.js','script.js','pricing.js','logos.js','mesh-worker.js','gear.js','sculpts.js','handover.js','boot.js'];
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');

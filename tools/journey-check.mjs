@@ -36,6 +36,9 @@ try{
   const sale=await download();
   assert.match(sale,/Cashify/);
   assert.doesNotMatch(sale,/Croma|Scrap enquiries/);
+  await click('#doorTab');
+  assert.equal(await page.getAttribute('#doorLink','href'),'https://www.cashify.in/sell-old-mobile-phone-in-bangalore');
+  assert.match(await download(),/Doorstep collection/);
   await click('#guideTab');
   await click('#continuePlan');
   assert.match(await page.innerText('.tasks'),/Move your phone number/);
@@ -50,6 +53,8 @@ try{
   await click('#recycling');
   await go(/recycle/);
   assert.match(await download(),/Croma/);
+  await click('#doorTab');
+  assert.match(await page.getAttribute('#doorLink','href'),/recycle-old-mobile-phone/);
   await click("#optionsTab");
   assert.doesNotMatch(await page.innerText('#places'),/Cashify/);
   await click('#next .back');
@@ -59,6 +64,7 @@ try{
   assert(await page.isVisible('#boardPlan'));
   await click('#guideTab');
   await page.check('#cannotErase');
+  assert(await page.isDisabled('#doorTab'));
   await click('#next .back');
   await click('#boardRoute');
   await click('#boardRoute');
@@ -82,6 +88,8 @@ try{
   const guide=await download();
   assert.match(guide,/K380/);
   assert.doesNotMatch(guide,/Croma|Cashify|Scrap enquiries/);
+  await click('#doorTab');
+  assert.match(await page.getAttribute('#doorLink','href'),/^https:\/\/zolopik\.com\//);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
   console.log('Resale, recycling, parts and private sale plans passed');

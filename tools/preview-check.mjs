@@ -7,12 +7,12 @@ try{
   page.setDefaultTimeout(15000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  let release,attempt=0;
+  let release,attempt=0,failPad=true;
   const gate=new Promise(resolve=>{release=resolve});
   await page.route('**/geometry/*.bin',async route=>{
     await gate;
     if(route.request().url().includes('/mouse-'))return route.abort();
-    if(route.request().url().includes('/pad-')&&++attempt!==2)return route.abort();
+    if(route.request().url().includes('/pad-')){attempt++;if(failPad)return route.abort()}
     return route.continue();
   });
   await page.goto('http://127.0.0.1:'+(process.env.PORT||4173));
@@ -34,9 +34,13 @@ try{
   await page.click('#compareAction');
   await page.click('#deviceTypes [value=other]');
   await page.selectOption('#techType','controller');
+  await page.waitForSelector('#modelStatus button');
+  const failures=attempt;
+  failPad=false;
   await page.click('#modelStatus button');
   await page.waitForFunction(()=>document.getElementById('preview').dataset.variant==='controller');
-  assert.equal(attempt,2);
+  assert.equal(attempt,failures+1);
+  failPad=true;
   await page.reload();
   await page.waitForSelector('#boot',{state:'detached'});
   await page.click('#deviceTypes [value=other]');

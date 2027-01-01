@@ -111,9 +111,15 @@ function clearPending(){
   modelStatus.querySelector('button').hidden=true;
   modelStatus.querySelector('button').onclick=null;
 }
+function previewReady(key,variant){
+  if(!modelReady(key,variant))return false;
+  if(key==='phone'||workerFailed||!globalThis.Worker||location.protocol==='file:')return true;
+  if(!renderModel)return !globalThis.OffscreenCanvas||homeImages.has(variant?meshId(key,variant):key);
+  return renderModel.ready(key,variant)||meshCache.has(meshId(key,variant));
+}
 function requestModel(key,variant,apply){
   clearPending();
-  if(modelReady(key,variant))return apply();
+  if(previewReady(key,variant))return apply();
   const job=pendingModel={key,variant};
   const text=modelStatus.querySelector('span');
   job.timer=setTimeout(()=>{
@@ -121,6 +127,8 @@ function requestModel(key,variant,apply){
     modelStatus.hidden=false;
   },180);
   loadParts(key,variant).then(()=>{
+    if(pendingModel===job&&!previewReady(key,variant))return queueMesh(key,variant||'',true,!renderModel);
+  }).then(()=>{
     if(pendingModel!==job)return;
     clearPending();
     apply();
@@ -205,8 +213,8 @@ function showFallback(key,opacity=1){
   gear.style.opacity=handset.style.opacity=opacity===1?'':String(opacity);
 }
 function finishChange(){
-  clearTimeout(change?.deadline);
   showFallback(kind.value);
+  for(const art of [handset,byId('gear')])art.style.rotate=art.style.translate='';
   if(picker.dataset.displayed!==kind.value)writeHero(kind.value);
   document.body.dataset.color=categories[kind.value].color;
   byId('signal').setAttribute('hidden','');
@@ -236,14 +244,8 @@ function beginChange(key){
   // each returning line from its actual position, including its stagger.
   const phase=change && !change.swapped ? Math.min(.30,(now-change.start)/swapMs):0;
   const offsets=phase ? change.initial : change?.offsets || [0,0,0,0];
-  clearTimeout(change?.deadline);
-  change={key,dir,start:now-phase*swapMs,swapped:false,initial:offsets,offsets:[],
+  change={key,dir,tick:now,start:now-phase*swapMs,swapped:false,initial:offsets,offsets:[],
     extent:radius(x,y),clear:radius(ox,oy)};
-  // Keep the selection current even if the browser pauses drawing frames.
-  change.deadline=setTimeout(()=>{
-    finishChange();
-    schedulePhone();
-  },(1-phase)*swapMs+48);
   signal.dataset.color=categories[key].color;
   signal.removeAttribute('hidden');
   for(const [id,cx,cy] of [['front',x,y],['echo',x,y],['clear',ox,oy],['scan',ox,oy]]){
@@ -254,7 +256,12 @@ function beginChange(key){
 }
 function advanceChange(time){
   if(!change)return;
-  const p=Math.max(0,(time-change.start)/swapMs);
+  // Shader compilation can stall the first frame on a new driver. Advance
+  // the shared clock only by visible frame time, never by a whole stall.
+  const elapsed=Math.max(0,time-change.tick);
+  change.start+=Math.max(0,elapsed-64);
+  change.tick=Math.max(time,change.tick);
+  const p=Math.max(0,(change.tick-change.start)/swapMs);
   if(p>=1 || reduceMotion.matches || byId('home').hidden || window.scrollY>stage.clientHeight*.32){
     finishChange();
     return;
@@ -267,6 +274,10 @@ function advanceChange(time){
   if(!renderModel){
     const fade=change.swapped?release(ramp(p,.37,.84)):1-ease(ramp(p,.09,.32));
     showFallback(picker.dataset.displayed,fade);
+    const target=picker.dataset.displayed==='phone'?handset:byId('gear');
+    const shift=change.dir*(change.swapped?1:-1)*(1-fade);
+    target.style.translate=shift*22+'% 0';
+    target.style.rotate=shift*19+'deg';
   }
   const expand=release(ramp(p,.01,.34)),clear=release(ramp(p,.38,.88));
   byId('front').setAttribute('r',change.extent*expand);
@@ -296,6 +307,7 @@ function selectKind(){
   document.body.classList.toggle("accessory",!phone);
   for(const [i,button] of [...picker.children].entries()) button.setAttribute("aria-pressed",kind.selectedIndex===i);
   if(!phone){
+    warmVariants(key);
     if(renderModel)renderModel.prepare(key);
     else homePreview(key);
   }
@@ -647,7 +659,8 @@ function paintSurface(selector, w, h, paint) {
   pen.scale(3,3);
   paint(pen);
   surfaceMaps[selector] = canvas;
-  const image = "url(" + canvas.toDataURL() + ")";
+  let image;
+  try{image="url("+canvas.toDataURL()+")"}catch{return}
   for (const face of document.querySelectorAll(selector)) {
     face.style.backgroundImage = image;
     face.style.backgroundSize = "100% 100%";
@@ -663,7 +676,9 @@ function circle(pen, x, y, radius, color) {
 
 // Small variations in brightness simulate the grain of satin glass and metal.
 function grain(pen, amount) {
-  const image = pen.getImageData(0,0,pen.canvas.width,pen.canvas.height);
+  let image;
+  try{image=pen.getImageData(0,0,pen.canvas.width,pen.canvas.height)}
+  catch{return} // Privacy modes may restrict canvas readback.
   for (let n = 0; n < image.data.length; n += 4) {
     const shade = (Math.random() - .5) * amount;
     for (let channel = 0; channel < 3; channel++) image.data[n + channel] += shade;
@@ -1148,6 +1163,9 @@ function createRenderer(canvas) {
         col=sampleTile(1)*.89+.038*soft+.095*stripe+.36*edge;
         float glint=length(tex-vec2(.34+.1*r.x,.34+.12*r.y));
         col+=vec3(.42,.56,.8)*exp(-glint*glint*650.);
+        float radius=length(tex-.5);
+        col+=vec3(.035,.064,.095)*exp(-abs(radius-.32)*72.)*(.6+.4*r.x);
+        col+=vec3(.065,.033,.098)*light(r,vec3(.53,.46,.9),35.);
         col+=vec3(.52,.71,1.)*light(r,vec3(-.65,-.2,1.),65.)*.09;
       }
       if(kind==7) col=sampleTile(2)*(.7+.42*key+.34*stripe);
@@ -1326,7 +1344,19 @@ function createRenderer(canvas) {
           float bowl=1.-smoothstep(57.,82.,abs(abs(casePoint.x)-94.));
           ambient*=1.-.43*bowl*smoothstep(0.,44.,depth)*(1.-smoothstep(62.,83.,abs(casePoint.z)));
         }
-        col=base*ambient+gloss*(reflectionColor+.48*edge)+grain*noise;
+        // Keep highlights narrow on glazed plastic and wider on satin
+        // keycaps. Fade tiny surface marks before they alias during a turn.
+        float coat=kind==21||kind==26||(kind==24&&mouseMode==1)?1.:0.;
+        float metal=kind==29?1.:0.;
+        float glint=light(r,vec3(-.38,-.66,.93),mix(17.,96.,coat));
+        float fresnel=pow(1.-clamp(abs(dot(n,eye)),0.,1.),5.);
+        float micro=1.-smoothstep(.65,2.4,length(fwidth(P.xy)));
+        vec3 bounceTint=mix(vec3(1.),vec3(1.04,.99,.92),max(n.y,0.));
+        vec3 sheen=vec3(.84,.91,1.)*glint*(.024+.18*coat+.12*metal);
+        if(design==5&&assembly==0)ambient*=.9+.1*smoothstep(.05,.92,abs(n.z));
+        if(design==6&&kind==22)ambient+=.012*micro*sin(P.x*3.2);
+        col=base*ambient*bounceTint+gloss*(reflectionColor+.48*edge)+grain*noise*micro;
+        col+=sheen+(.025+.1*coat+.08*metal)*fresnel;
         col*=occ;
         vec3 peaks=max(col-.89,vec3(0.));
         col=min(col,vec3(.89))+.11*(1.-exp(-peaks*9.));
@@ -1372,14 +1402,14 @@ function createRenderer(canvas) {
   // Keep homepage meshes resident and reuse one slot for form selections.
   let selectedMesh;
   function prepare(key,variant=""){
-    if(!variant)return objects[key]??=upload(accessoryMesh(key));
+    if(!variant)return objects[key]??=upload(takeMesh(key));
     if(selectedMesh?.key!==key || selectedMesh.variant!==variant){
       if(selectedMesh){
         gl.deleteVertexArray(selectedMesh.vao);
         gl.deleteBuffer(selectedMesh.buffer);
         gl.deleteBuffer(selectedMesh.elements);
       }
-      selectedMesh={key,variant,...upload(accessoryMesh(key,variant))};
+      selectedMesh={key,variant,...upload(takeMesh(key,variant))};
     }
     return selectedMesh;
   }
@@ -1409,7 +1439,7 @@ function createRenderer(canvas) {
   // Keep the final image sharp. During motion, avoid saturating software
   // rasterizers with a large transparent antialiased surface.
   const debug=gl.getExtension("WEBGL_debug_renderer_info");
-  const software=debug && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const software=debug && /SwiftShader|llvmpipe|Basic Render Driver|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   let last=null;
   let stillTimer=0,refine=false;
   function renderSize(moving){
@@ -1453,14 +1483,14 @@ function createRenderer(canvas) {
     if(overlap)gl.disable(gl.BLEND);
   }
   function render(yaw,pitch,roll,x,y,scale){
-    const now=performance.now(),key=kind.value;
+    const key=kind.value;
     const view={key,variant:key==="phone"||byId("details").hidden?"":preview.dataset.variant,yaw,pitch,roll,x,y,scale,points:positions.slice(),turns:angles.slice(),
       tint:previewTint || colors[categories[key].color] || colors.jade};
-    if(change && activeKey && (activeKey!==key || transition?.started!==change.start)){
+    if(change && activeKey && (activeKey!==key || transition?.owner!==change)){
       const direction=change.dir;
       const returning=displayed.find(item=>item.view.key===key);
       transition={
-        started:change.start,direction,
+        owner:change,direction,
         from:displayed.filter(item=>item.view.key!==key && item.opacity>.04).slice(-2),
         travel:returning?.travel??direction,opacity:returning?.opacity??0
       };
@@ -1475,7 +1505,7 @@ function createRenderer(canvas) {
     if(moving)stillTimer=setTimeout(()=>{refine=true;schedulePhone()},180);
     displayed=[];
     if(transition){
-      const p=ramp(now-transition.started,0,swapMs);
+      const p=ramp(change.tick-change.start,0,swapMs);
       // Anticipation, a quick turn through edge-on, then a small damped settle.
       const twist=ramp(p,.18,.565);
       const out=twist**2.6-.065*Math.sin(Math.PI*ease(ramp(p,.02,.38)));
@@ -1563,6 +1593,7 @@ function createRenderer(canvas) {
     gl.uniform1i(highlight,0);
   };
   render.prepare=prepare;
+  render.ready=(key,variant)=>variant?selectedMesh?.key===key&&selectedMesh.variant===variant:!!objects[key];
   render.currentPose=()=>last;
   render.orbit=(angle,origin,t=1)=>{
     if(!last)return;
@@ -1643,7 +1674,34 @@ const handset = document.querySelector(".handset");
 const waves = document.querySelector(".waves");
 const shadow = document.querySelector(".shadow");
 const parts = document.querySelectorAll(".part");
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const motionChoice=byId('motionChoice');
+let playMotion=false;
+const reduceMotion={get matches(){return systemMotion.matches&&!playMotion}};
+// Apply the tab-only opt-in to nested mobile styles as well as JS.
+const motionRules=new Map();
+function syncMotion(){
+  if(playMotion&&!motionRules.size){
+    const collect=rules=>{
+      for(const rule of rules){
+        if(!(rule instanceof CSSMediaRule))continue;
+        if(rule.media.mediaText.includes('prefers-reduced-motion'))motionRules.set(rule,rule.media.mediaText);
+        collect(rule.cssRules);
+      }
+    };
+    const sheet=byId('theme').sheet;
+    if(sheet)collect(sheet.cssRules);
+  }
+  for(const [rule,original] of motionRules){
+    rule.media.mediaText=playMotion?original.replace(/\(prefers-reduced-motion:\s*(no-preference|reduce)\)/g,
+      (_,value)=>value==='reduce'?'(max-width: 0px)':'(min-width: 0px)'):original;
+  }
+  motionChoice.hidden=!systemMotion.matches;
+  motionChoice.textContent=playMotion?'Reduce animations':'Play animations';
+  motionChoice.setAttribute('aria-pressed',String(playMotion));
+}
+motionChoice.onclick=()=>{playMotion=!playMotion;syncMotion();refreshPhone()};
+syncMotion();
 const chapters = [...document.querySelectorAll(".chapter:not(#assembly)")];
 const accessoryChapters=[chapters[0],byId("how"),byId("assembly"),byId("compare")];
 let accessoryStops=[];
@@ -1996,7 +2054,7 @@ function updatePreview() {
     model.value.startsWith("Redmi") ? "Redmi" : brand.value;
   const info = {...identity,home:!editing,logo,finish,style:cameraStyles[layout],lensScale,aspect,damaged:condition==="Damaged"};
   const variant=editing?previewVariant(kind.value,brand.value,model.value,techType.value):"";
-  if(editing&&!modelReady(kind.value,variant)){
+  if(editing&&variant&&!previewReady(kind.value,variant)){
     if(pendingModel?.variant===null)return;
     if(failedPreview?.key===kind.value&&failedPreview.variant===variant)return;
     if(pendingModel?.key!==kind.value||pendingModel.variant!==variant)requestModel(kind.value,variant,()=>{
@@ -2006,6 +2064,7 @@ function updatePreview() {
     return;
   }
   if(pendingModel?.variant||failedPreview?.variant)clearPending();
+  if(editing&&variant&&renderModel)renderModel.prepare(kind.value,variant);
   preview.dataset.variant=variant;
   preview.dataset.kind=kind.value;
   inspectButton.hidden=false;
@@ -2064,7 +2123,8 @@ function updateFallback(info,editing) {
   circle(p,...info.style.flash,11,"#555");
   circle(p,...info.style.flash,9,"#fff4da");
   phonePrint=sheet;
-  cover.style.setProperty("--rear","url("+sheet.toDataURL()+")");
+  try{cover.style.setProperty("--rear","url("+sheet.toDataURL()+")")}
+  catch{cover.style.removeProperty("--rear")}
 }
 
 let previewKey = "";
@@ -2104,16 +2164,7 @@ function positionGear(scroll,target,inForm=false){
   const step=i+t,open=Math.max(0,1-Math.abs(step-2));
   let [yaw,pitch,roll,size]=scene.poses[i].map((a,j)=>a+(scene.poses[i+1][j]-a)*t);
   const variant=inForm?preview.dataset.variant:"";
-  if(inForm){
-    if(key==="keyboard")[yaw,pitch,roll,size]=[-7,-16,-11,.65];
-    if(variant==="controller")[yaw,pitch,roll,size]=[-15,-12,10,.69];
-    if(variant==="magicMouse")[yaw,pitch,roll]=[-29,-19,19];
-    if(variant==="master")[yaw,pitch,roll]=[29,-18,-18];
-    if(key==="power")[yaw,pitch,roll]=[-22,23,-15];
-    if(key==="other" && variant!=="cable" && variant!=="controller")[yaw,pitch,roll,size]=[-25,16,22,.75];
-  }
-  if(inForm && ['flash','dongle'].includes(variant))[yaw,pitch,roll]=[-32,-24,21];
-  if(inForm && variant==='adapter')[yaw,pitch,roll,size]=[-31,29,21,.69];
+  if(inForm)[yaw,pitch,roll,size]=formPose(key,variant);
   if(inForm)yaw+=detailTurn()*28;
   const inspect=inForm && inspector.open;
   if(inspect){
@@ -2147,8 +2198,19 @@ function positionGear(scroll,target,inForm=false){
     const art=byId(inForm?'gearPreview':'gear');
     if(art.dataset.key!==key+variant){
       const old=art.lastElementChild;
-      art.append(inForm?flatPreview(key,variant,yaw,pitch,roll):homePreview(key));
+      if(inForm){
+        const cached=homeImages.get(variant?meshId(key,variant):key);
+        if(cached){
+          const copy=cached.cloneNode();
+          copy.getContext('2d').drawImage(cached,0,0);
+          art.append(copy);
+        }else art.append(flatPreview(key,variant,yaw,pitch,roll));
+      }else art.append(homePreview(key));
       art.dataset.key=key+variant;
+      if(inForm&&!reduceMotion.matches)art.lastElementChild.animate([
+        {opacity:.15,transform:'perspective(900px) translateX(18%) rotateY(-35deg) scale(.88)'},
+        {opacity:1,transform:'perspective(900px) translateX(0) rotateY(0) scale(1)'}
+      ],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'});
       if(old){
         for(const extra of [...art.children].slice(0,-2))extra.remove();
         if(!inForm || reduceMotion.matches)old.remove();
@@ -2293,7 +2355,7 @@ new ResizeObserver(refreshPhone).observe(story);
 
 
 new ResizeObserver(schedulePhone).observe(previewStage);
-reduceMotion.addEventListener("change", refreshPhone);
+systemMotion.addEventListener('change',()=>{playMotion=false;syncMotion();refreshPhone()});
 // Keep one source of truth for the form, homepage and pricing request.
 // Ease each newly selected model into the preview using its real camera pose.
 let detailMotion=null;
@@ -2424,18 +2486,45 @@ function idleFrame(){
     else setTimeout(resolve,80);
   });
 }
-async function warmHome(){
-  for(const key of ['keyboard','power','other','mouse','earbuds']){
-    await idleFrame();
-    if(navigator.connection?.saveData||location.protocol==='file:'||!byId('details').hidden)return;
-    if(!modelReady(key)){
-      try{await loadParts(key,'','low')}catch{continue}
-    }
-    await idleFrame();
-    if(change||pendingModel||stopArrival||frame||byId('home').hidden||!renderModel)continue;
-    renderModel.prepare(key);
+function canWarm(){
+  return !navigator.connection?.saveData&&location.protocol!=='file:'&&!document.hidden;
+}
+function warmVariants(key){
+  if(!canWarm()||key==='phone')return;
+  const variants=key==='other'?Object.keys(techTypes):Object.values(profiles[key]);
+  for(const variant of variants){
+    loadParts(key,variant,'low').then(()=>{
+      if(kind.value===key&&!previewReady(key,variant))queueMesh(key,variant,false,!renderModel);
+    }).catch(()=>{});
   }
 }
+async function warmHome(){
+  if(!canWarm())return;
+  const keys=Object.keys(gearScenes);
+  let uploads=Promise.resolve();
+  const prepare=async key=>{
+    await loadParts(key,'','low');
+    if(renderModel?.ready(key))return;
+    if(!previewReady(key))await queueMesh(key,'',false,!renderModel);
+    if(!renderModel)return; // The worker already cached the software preview.
+    uploads=uploads.then(async()=>{
+      await idleFrame();
+      if(!canWarm()||change||pendingModel||stopArrival||byId('home').hidden)return;
+      renderModel.prepare(key);
+    }).catch(()=>{});
+  };
+  await Promise.allSettled(keys.map(prepare));
+  if(!canWarm())return;
+  // Warm even rarely chosen parts before a brand menu opens.
+  for(const [key,variant] of [['earbuds','buds'],['mouse','master'],['other','controller']]){
+    if(!canWarm())break;
+    try{await loadParts(key,variant,'low')}catch{}
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&change)finishChange();
+  if(!document.hidden){warmHome();warmVariants(kind.value)}
+});
 function revealSite(){
   refreshPhone();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
