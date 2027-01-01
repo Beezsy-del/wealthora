@@ -122,9 +122,9 @@ function accessoryMesh(name,variant=""){
   // Cells are sorted by z, then y, then x. Only the previous and current
   // slices are needed to connect shared edges. Normal length stores occlusion.
   function shell(id,material){
-    const [ox,oy,oz,step,bytes]=shells[id];
+    const [ox,oy,oz,step,bytes]=typeof loadedModels==='undefined'?shells[id]:loadedModels.get(id);
     if(!decodedShells.has(id)){
-      const raw=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
+      const raw=typeof bytes!=="string"?bytes:Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
       decodedShells.set(id,raw);
     }
     const samples=decodedShells.get(id);

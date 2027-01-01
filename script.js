@@ -7,6 +7,7 @@ let hasResult = false;
 
 // Use the address fragment so browser Back and Forward work offline too.
 function navigate(event) {
+  clearPending();
   const previous=document.querySelector("main > :not([hidden])")?.id;
   const target = location.hash.slice(1);
   let page = ["details", "result", "next"].includes(target) ? target : "home";
@@ -97,11 +98,73 @@ const icons={
   power:'<rect x="4" y="3" width="16" height="20" rx="3"/><path d="M9 1h6m-2 6-4 6h6l-4 6"/>',
   other:'<path d="M7 3v5m10-5v5M4 8h16a8 8 0 0 1-16 0ZM12 16v6"/>'
 };
+// Keep the last complete device on screen until the requested geometry is
+// available. A later choice invalidates both the load and any queued action.
+let pendingModel=null,failedPreview=null,queuedAction=0;
+const modelStatus=byId('modelStatus');
+function clearPending(){
+  clearTimeout(pendingModel?.timer);
+  cancelAnimationFrame(queuedAction);
+  failedPreview=null;
+  pendingModel=null;
+  modelStatus.hidden=true;
+  modelStatus.querySelector('button').hidden=true;
+  modelStatus.querySelector('button').onclick=null;
+}
+function requestModel(key,variant,apply){
+  clearPending();
+  if(modelReady(key,variant))return apply();
+  const job=pendingModel={key,variant};
+  const text=modelStatus.querySelector('span');
+  job.timer=setTimeout(()=>{
+    text.textContent='Loading '+categories[key].name.toLowerCase()+' preview…';
+    modelStatus.hidden=false;
+  },180);
+  loadParts(key,variant).then(()=>{
+    if(pendingModel!==job)return;
+    clearPending();
+    apply();
+    if(job.after)queuedAction=requestAnimationFrame(job.after);
+  },()=>{
+    if(pendingModel!==job)return;
+    clearPending();
+    failedPreview=job;
+    text.textContent=variant===null?categories[key].name+' unavailable. '+categories[kind.value].name+' selected.':'Preview unavailable.';
+    modelStatus.hidden=false;
+    const retry=modelStatus.querySelector('button');
+    retry.hidden=false;
+    retry.onclick=()=>requestModel(key,variant,apply);
+    // A failed variant must never block a valid quote. A category failure
+    // keeps the previous choice, so never submit it on the visitor's behalf.
+    if(variant!==null&&job.after)queuedAction=requestAnimationFrame(job.after);
+  });
+}
+function chooseKind(key){
+  if(key===kind.value){
+    if(pendingModel?.variant===null||failedPreview?.variant===null)clearPending();
+    return;
+  }
+  requestModel(key,null,()=>commitDetail(kind,key));
+}
+function anticipate(button,key){
+  const hint=()=>{
+    if(!navigator.connection?.saveData&&!modelReady(key))loadParts(key,'','low').catch(()=>{});
+  };
+  button.addEventListener('pointerenter',hint);
+  button.addEventListener('focus',hint);
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href="#details"]');
+  if(!link||!pendingModel||byId('home').hidden||event.metaKey||event.ctrlKey)return;
+  event.preventDefault();
+  pendingModel.after=()=>link.click();
+},true);
 for(const [key,item] of Object.entries(categories)){
   kind.add(new Option(item.name,key));
   const button=document.createElement("button");
   button.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+icons[key]+'</svg>'+item.name;
-  button.onclick=()=>{if(kind.value!==key){kind.value=key;selectKind();}};
+  anticipate(button,key);
+  button.onclick=()=>chooseKind(key);
   picker.append(button);
 }
 let revision=0;
@@ -232,12 +295,16 @@ function selectKind(){
   const phone=key==="phone";
   document.body.classList.toggle("accessory",!phone);
   for(const [i,button] of [...picker.children].entries()) button.setAttribute("aria-pressed",kind.selectedIndex===i);
+  if(!phone){
+    if(renderModel)renderModel.prepare(key);
+    else homePreview(key);
+  }
   beginChange(key);
   byId("assembly").hidden=phone;
   byId("assemblyName").textContent=gearScenes[key]?.title||"";
   byId("assemblyText").textContent=gearScenes[key]?.text||"";
   byId("gearPreview").hidden=phone||!!renderModel;
-  if(!phone && renderModel)renderModel.prepare(key);
+
 
   byId("recover").textContent=item.recover;
   const link=byId("tourLink");
@@ -269,7 +336,17 @@ function selectKind(){
   updatePreview();
   refreshPhone();
 }
-kind.onchange=selectKind;
+kind.onchange=event=>{
+  const next=kind.value;
+  if(!modelReady(next)){
+    event?.stopPropagation();
+    kind.value=picker.dataset.active;
+    chooseKind(next);
+    return;
+  }
+  clearPending();
+  selectKind();
+};
 function updateModels() {
   model.length = 1;
   for (const name of Object.keys(categories[kind.value].models[brand.value] || {})) model.add(new Option(name));
@@ -326,6 +403,10 @@ for (const form of [device]) {
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
+    if(pendingModel){
+      pendingModel.after=()=>form.requestSubmit();
+      return;
+    }
     if (!validate(form)) {
       const invalid=form.querySelector('[aria-invalid="true"]');
       (invalid===conditionField?byId('conditionOptions').firstChild:invalid).focus();
@@ -1915,6 +1996,16 @@ function updatePreview() {
     model.value.startsWith("Redmi") ? "Redmi" : brand.value;
   const info = {...identity,home:!editing,logo,finish,style:cameraStyles[layout],lensScale,aspect,damaged:condition==="Damaged"};
   const variant=editing?previewVariant(kind.value,brand.value,model.value,techType.value):"";
+  if(editing&&!modelReady(kind.value,variant)){
+    if(pendingModel?.variant===null)return;
+    if(failedPreview?.key===kind.value&&failedPreview.variant===variant)return;
+    if(pendingModel?.key!==kind.value||pendingModel.variant!==variant)requestModel(kind.value,variant,()=>{
+      updatePreview();
+      startDetailTurn();
+    });
+    return;
+  }
+  if(pendingModel?.variant||failedPreview?.variant)clearPending();
   preview.dataset.variant=variant;
   preview.dataset.kind=kind.value;
   inspectButton.hidden=false;
@@ -1979,7 +2070,7 @@ function updateFallback(info,editing) {
 let previewKey = "";
 device.addEventListener("change",event=>{
   updatePreview();
-  if([kind,brand,model,techType].includes(event.target))startDetailTurn();
+  if(!pendingModel&&[kind,brand,model,techType].includes(event.target))startDetailTurn();
 });
 device.addEventListener("input",event=>{
   if (["customBrand","customModel","techName"].includes(event.target.id)) updatePreview();
@@ -2233,7 +2324,9 @@ function addOptions(group,field,options){
     const button=document.createElement('button');
     button.type='button';button.value=value;
     button.innerHTML='<svg aria-hidden="true" class="icon" viewBox="0 0 24 24">'+shape+'</svg>'+name;
+    if(field===kind)anticipate(button,value);
     button.onclick=()=>{
+      if(field===kind)return chooseKind(value);
       if(field.value===value)return;
       commitDetail(field,value);
     };
@@ -2320,24 +2413,38 @@ ageTrack.onkeydown=event=>{
 device.addEventListener('change',syncDetails);
 device.addEventListener('input',syncDetails);
 
+kind.value="phone";
 selectKind();
 navigate();
-// Build one mesh per frame behind the loading screen. A first click
-// should only have to select an existing graphics buffer.
-async function revealSite(){
-  refreshPhone();
-  const label=byId('boot')?.querySelector('small');
-  if(label)label.textContent='Preparing 3D models…';
-  for(const key of Object.keys(gearScenes)){
-    await new Promise(requestAnimationFrame);
-    if(renderModel)renderModel.prepare(key);
-    else homePreview(key);
+// Only the procedural phone is needed for the first frame. Prepare the
+// other home meshes one at a time between interactions, never during a swap.
+function idleFrame(){
+  return new Promise(resolve=>{
+    if(window.requestIdleCallback)requestIdleCallback(resolve);
+    else setTimeout(resolve,80);
+  });
+}
+async function warmHome(){
+  for(const key of ['keyboard','power','other','mouse','earbuds']){
+    await idleFrame();
+    if(navigator.connection?.saveData||location.protocol==='file:'||!byId('details').hidden)return;
+    if(!modelReady(key)){
+      try{await loadParts(key,'','low')}catch{continue}
+    }
+    await idleFrame();
+    if(change||pendingModel||stopArrival||frame||byId('home').hidden||!renderModel)continue;
+    renderModel.prepare(key);
   }
-  if(label)label.textContent='Ready';
-  if(!reduceMotion.matches)await new Promise(resolve=>setTimeout(resolve,Math.max(0,1250-performance.now())));
+}
+function revealSite(){
+  refreshPhone();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const boot=byId("boot");
-    if(boot){boot.style.opacity=0;boot.style.pointerEvents="none";setTimeout(()=>boot.remove(),300);}
+    const boot=byId('boot');
+    if(boot){
+      boot.style.opacity=0;
+      boot.style.pointerEvents='none';
+      setTimeout(()=>{boot.remove();warmHome()},reduceMotion.matches?0:300);
+    }
   }));
 }
 if(byId("theme").media==="all") revealSite();

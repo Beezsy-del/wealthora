@@ -25,7 +25,7 @@
   <link id="theme" rel="stylesheet" href="style.css" media="print">
   <script src="boot.js" defer></script>
   <script defer src="pricing.js"></script>
-  <script defer src="sculpts.js"></script>
+  <script defer src="model-loader.js"></script>
   <script defer src="gear.js"></script>
   <script defer src="data.js"></script>
   <script defer src="logos.js"></script>
@@ -33,6 +33,7 @@
   <script defer src="script.js"></script>
 </head>
 <body>
+<div id="modelStatus" role="status" hidden><span></span><button type="button" hidden>Retry</button></div>
 <div id="boot" role="status" aria-label="Loading Wealthora"><b>wealthora<span>.</span></b><small>Loading device previews…</small><i></i></div>
 <noscript><style>#boot{display:none}</style>Please enable JavaScript to check a device.</noscript>
 <!-- Shared arrow icon. The buttons also have visible text. -->
