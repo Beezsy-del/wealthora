@@ -29,7 +29,7 @@ function navigate(event) {
     view.hidden = view.id !== page;
   }
   document.querySelector("nav").hidden = page !== "home";
-  if(page==='result'||page==='next'){
+  if(page!=='home'){
     if(!byId('journeyWaves')){
       const background=copyWaves('journey');
       background.id='journeyWaves';
@@ -345,6 +345,7 @@ function selectKind(){
   }
   document.querySelector("#how li").textContent=other?"Pick your item and describe its condition.":"Choose your model, age and condition.";
   for(const id of ["customBrand","customModel","condition","age","notes"]) byId(id).value="";
+  byId('faultDetails').open=false;
   device.classList.remove("checked");
   for(const error of device.querySelectorAll("small")) error.textContent="";
   for(const field of device.elements) field.removeAttribute("aria-invalid");
@@ -2446,11 +2447,11 @@ function syncDetails(){
   byId('warning').textContent=risk?safety:'';
   const tips={phone:'Check the screen, cameras and charging port.',keyboard:'Try every key and check the connection.',mouse:'Check the buttons, scroll wheel and tracking.',earbuds:'Check both buds and the charging case.',power:'Check the case and label. Leave damaged packs unplugged.'};
   const fault=assessNotes(noteField.value);
-  byId('conditionHint').textContent=risk?'':fault.label|| (conditionField.value==='Damaged'?'Choose a fault below or describe it in your own words.':
-    conditionField.value==='Working'?tips[kind.value]||'Include any known faults below.':'Choose Battery risk if the battery is swollen, hot or leaking.');
+  byId('conditionHint').textContent=risk?'':fault.label|| (conditionField.value==='Damaged'?'Select or describe the damage.':
+    conditionField.value==='Working'?tips[kind.value]||'Include any known faults below.':'Swollen, hot or leaking? Select Battery risk.');
   const intent=byId('boardIntent');
   intent.hidden=risk;
-  intent.querySelector('span').textContent=intent.getAttribute('aria-pressed')==='true'?'3D breakdown on':'Optional';
+  byId('faultDetails').querySelector('summary').textContent=noteField.value.trim()?'Damage notes · Added':'Damage notes';
   if(!byId('details').hidden)schedulePhone();
   const action=byId('submitDevice');
   if(!action.disabled)action.firstChild.textContent=risk?'View safety guidance':!intent.hidden&&intent.getAttribute('aria-pressed')==='true'?'Explore parts & metals':'Compare values';
@@ -2483,6 +2484,9 @@ ageTrack.onclick=()=>{if(!ageField.value)commitDetail(ageField,ageTrack.value)};
 ageTrack.onkeydown=event=>{
   if(!ageField.value && ['Home','ArrowDown','ArrowLeft'].includes(event.key))commitDetail(ageField,'0');
 };
+conditionField.addEventListener('change',()=>{
+  byId('faultDetails').open=conditionField.value==='Damaged'||Boolean(noteField.value.trim());
+});
 device.addEventListener('change',syncDetails);
 device.addEventListener('input',syncDetails);
 

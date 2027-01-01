@@ -379,18 +379,21 @@
   <section class="page wrap" id="details" hidden>
     <div class="details-copy">
       <a class="back" href="#home"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg> Back</a>
-      <h1 tabindex="-1">Device details<span>.</span></h1>
+      <div class="deviceIntro">
+        <span id="previewName" role="status"></span>
+        <h1 tabindex="-1">Device <span>details.</span></h1>
+        <div id="filledDetails" role="status"><span></span><div aria-hidden="true"></div></div>
+      </div>
       <form autocomplete="off" id="device" novalidate>
         <div class="wide">
           <select id="kind" class="dataSelect" tabindex="-1" aria-hidden="true"></select>
           <div id="deviceTypes" role="group" aria-label="Device type"></div>
         </div>
-        <button class="wide" id="boardIntent" type="button" aria-pressed="false"><b>Explore parts first</b><span>Optional</span></button>
-        <label class="wide" hidden>What kind of tech do you have?
+        <label class="wide" hidden>Item type
           <select id="techType"><option value="">Choose an item</option></select>
         </label>
         <label class="wide" hidden><b id="specLabel">Compare with</b><select id="techSpec" disabled></select></label>
-        <label class="wide" hidden>What is it?<input id="techName" spellcheck="false" autocorrect="off" maxlength="60" placeholder="e.g. Wi-Fi router or smart speaker"></label>
+        <label class="wide" hidden>Item name<input id="techName" spellcheck="false" autocorrect="off" maxlength="60" placeholder="e.g. Wi-Fi router or smart speaker"></label>
         <div class="field-group">
           <label>Brand<select id="brand"><option value="">Select a brand</option></select></label>
           <label hidden>Other brand<input id="customBrand" spellcheck="false" autocorrect="off" maxlength="45" placeholder="Enter the brand"></label>
@@ -410,22 +413,20 @@
           <select id="condition" class="dataSelect" tabindex="-1" aria-hidden="true"><option value="">Choose a condition</option><option>Working</option><option>Damaged</option><option value="Battery risk">Swollen, hot or leaking battery</option></select>
           <p class="conditionHint" id="conditionHint" aria-live="polite"></p>
         </div>
-        <div class="wide noteField">
-          <label for="notes">Damage notes <em>(optional)</em></label>
-          <input id="notes" spellcheck="false" autocorrect="off" maxlength="240" placeholder="e.g. Two keys stick or left earbud is silent" aria-describedby="privacyNote">
+        <details class="wide noteField" id="faultDetails">
+          <summary>Damage notes</summary>
+          <input id="notes" aria-label="Damage notes" spellcheck="false" autocorrect="off" maxlength="240" placeholder="e.g. Two keys stick or left earbud is silent" aria-describedby="privacyNote">
           <div id="quickNotes" role="group" aria-label="Add or remove a fault"></div>
-          <p id="privacyNote">Typed notes stay in this tab. The pricing server gets device selections, age, condition and fault categories. Leave out passwords, serial numbers and contact details.</p>
-        </div>
+          <p id="privacyNote">Notes stay in this tab. Only device details and fault categories go to pricing. Leave out personal details.</p>
+        </details>
+        <button class="wide" id="boardIntent" type="button" aria-pressed="false"><b>Explore parts first</b></button>
         <div id="warning" role="alert" class="wide" hidden></div>
         <button class="button" id="submitDevice"><span>Compare values</span> <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
     </div>
     <!-- Reuse the same phone and finish controls as the home page. -->
     <div id="preview">
-      <div class="previewArc" aria-hidden="true"></div>
-      <div id="filledDetails" role="status"><span></span><div aria-hidden="true"></div></div>
       <div class="finishes" id="modelFinishes" role="group" aria-label="Phone finish"></div>
-      <span id="previewName" role="status"></span>
       <button id="inspectButton" type="button" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>Inspect</button>
       <div class="preview-stage" aria-hidden="true"><div id="gearPreview"></div><div class="preview-shadow"></div></div>
     </div>

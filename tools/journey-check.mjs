@@ -107,8 +107,15 @@ try{
   await click('#next .back');
   await click('#result .back');
   await page.waitForSelector('#details');
-  assert(await page.isHidden('#journeyWaves'));
+  assert(await page.isVisible('#journeyWaves'));
   await page.setViewportSize({width:375,height:780});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await click('#modelFinishes button:last-child');
+  assert.match(await page.innerText('#previewName'),/Titanium Yellow/);
+  await click('#inspectButton');
+  await page.waitForSelector('#inspector');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#inspector',{state:'hidden'});
   await click('#deviceTypes [value=keyboard]');
   await page.selectOption('#brand','Logitech');
   await page.selectOption('#model','K380');
@@ -130,6 +137,11 @@ try{
   await click('#doorHours button');
   assert.match(await page.getAttribute('#doorLink','href'),/^https:\/\/zolopik\.com\//);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await click('#next .back');
+  await click('#result .back');
+  await click('#details .back');
+  await page.waitForSelector('#home');
+  assert(await page.isHidden('#journeyWaves'));
   assert.deepEqual(errors,[]);
   console.log('Resale, recycling, parts and private sale plans passed');
 }finally{await browser.close()}

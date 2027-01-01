@@ -427,10 +427,7 @@ fieldset label { margin-right: 14px }
   #details h1 { font-size:clamp(60px,min(6.25vw,10vh),96px); max-width:7em; line-height:.88 }
   #details .back { margin-bottom:25px }
   #device { margin-top:40px }
-  #preview { display:grid; position:relative; overflow:hidden; isolation:isolate; height:clamp(540px,68svh,750px); border-radius:40px;
-    background:radial-gradient(ellipse at 30% 12%,#ffffffaa,transparent 62%),linear-gradient(136deg,var(--light),var(--mid)) }
-  #preview::before,#preview::after { content:""; position:absolute; inset:7% -58% -48% 5%; border:1.5px solid #ffffffa8; border-radius:50%; transform:rotate(-38deg); z-index:-1 }
-  #preview::after { inset:18% -58% -55% 15%; border-width:0; background:linear-gradient(135deg,#ffffff52,transparent) }
+  #preview { display:grid; position:sticky; isolation:isolate }
   #preview .finishes { justify-self:center; align-self:end; margin-bottom:clamp(20px,3.8vh,38px); position:relative }
   body:has(#details:not([hidden])) footer { width:min(89%,1330px); padding:22px 0 86px }
 }
@@ -445,22 +442,17 @@ fieldset label { margin-right: 14px }
 
 /* The preview label stays readable even when the phone is small. */
 #previewName span { display:block; font-size:.93em; font-weight:500 }
-#previewName { position:absolute; top:20px; left:22px; max-width:42%; z-index:1; color:var(--charcoal); font-size:15px; font-weight:600; line-height:1.3; overflow-wrap:anywhere }
 .custom-rear .island,.custom-rear .stamp { display:none }
 .custom-rear > .enamel::after { inset:0; width:auto; height:auto; background:var(--rear) center/100% 100%; mix-blend-mode:normal; box-shadow:none }
 @media(max-width:959px) {
   #details { display:grid; gap:18px }
   .details-copy { display:contents }
   #details .back { margin-bottom:0 }
-  #preview { display:flex; position:relative; grid-row:3; flex-direction:column; gap:10px; align-items:center; justify-content:center; padding:8px 3% 8px 47%; overflow:hidden; height:clamp(175px,26svh,245px); border-radius:24px; background:linear-gradient(135deg,var(--light),var(--mid)) }
+  #preview {display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
   .preview-stage { inset:0 auto 0 0; width:47% }
-  #previewName { position:static; text-align:center; max-width:100%; font-size:15px; max-height:4em; overflow:auto }
   #preview .finishes { position:relative; flex-shrink:0; width:fit-content; max-width:100%; flex-wrap:wrap; border-radius:24px; justify-content:center }
   #preview .finishes button::before { width:11px; height:11px }
   #device { margin-top:0 }
-}
-@media(max-width:389px) {
-  #preview { min-height:182px }
 }
 
 /* The selected paint belongs to the device, separate from the home theme. */
@@ -468,17 +460,12 @@ fieldset label { margin-right: 14px }
 #modelFinishes { order:2; z-index:1; width:fit-content; max-width:100%; flex-wrap:wrap; justify-content:center; border-radius:24px }
 #modelFinishes button { width:46px; flex:0 0 46px }
 #modelFinishes button::before { box-shadow:0 0 0 1px #ffffff52 }
-#preview.has-paint { background:linear-gradient(135deg,#f4f6ef,color-mix(in srgb,var(--paint) 36%,#eeedf4)) }
 #preview.has-paint .cover > .enamel { background:linear-gradient(135deg,#ffffff42,transparent 42%,#0003),var(--paint) }
 @media(max-width:959px) {
-  #previewName { max-height:5.2em }
   #modelFinishes button { width:40px; flex-basis:40px }
-  #preview:has(#modelFinishes button:nth-child(4)) { min-height:199px }
-  #modelFinishes:has(button:nth-child(5)) { max-width:min(100%,120px) }
 }
 @media(max-width:365px) {
   #modelFinishes button { width:36px; flex-basis:36px }
-  #previewName { font-size:14px }
 }
 
 /* Focusing a finish must never scroll the artwork inside its frame. */
@@ -662,7 +649,6 @@ body:has(dialog[open]) { overflow:hidden }
 /* Leave a place for the model name above even the tallest accessories. */
 
 @media(min-width:960px){
-  .accessory #previewName { max-width:calc(100% - 44px); font-size:17px }
   .accessory .preview-stage { inset:12% 0 7% }
   .accessory .preview-shadow { top:97% }
   .accessory #gearPreview { width:min(88%,48svh) }
@@ -675,7 +661,6 @@ body:has(dialog[open]) { overflow:hidden }
 #inspectButton { z-index:2; position:absolute; right:18px; top:16px }
 #inspectButton:hover,.viewControls button:hover { background:#212127; color:white }
 #inspectButton .icon { width:17px; height:17px }
-.accessory #previewName { max-width:calc(100% - 150px) }
 #preview[data-kind=keyboard] .preview-shadow { top:83%; height:7% }
 #inspector { width:min(95vw,1180px); height:min(92svh,940px); padding:0; overflow:hidden; border-radius:30px; background:radial-gradient(ellipse at 25% 10%,#fffdf6,var(--light) 54%,var(--mid)) }
 #inspector .guideHead { position:absolute; inset:0 0 auto; z-index:2; padding:18px 24px; margin:0; background:linear-gradient(#fffdf6ad,transparent) }
@@ -690,7 +675,6 @@ body:has(dialog[open]) { overflow:hidden }
 #inspector:has(#modelCanvas[hidden]) .viewControls span { display:none }
 @media(max-width:959px) {
   #inspectButton { position:relative; top:auto; right:auto }
-  .accessory #previewName { max-width:100% }
 }
 @media(max-width:550px){
   #inspector { height:min(90svh,680px) }
@@ -802,11 +786,6 @@ body:has(dialog[open]) { overflow:hidden }
 #result .back {margin:0 0 12px;color:var(--accent)}
 .valuation {display:grid;grid-template-columns:minmax(0, .91fr) minmax(0,1.09fr);gap:5.5%;align-items:start}
 .valueScene {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:510px;height:min(65svh,630px);padding:7% 7% 5%;border-radius:38px;background:linear-gradient(145deg,var(--light) 4%,var(--mid) 88%);color:var(--accent)}
-/* Keep the saturated ribbon behind the device, away from its captions. */
-.previewArc,#preview::after {
-  --tone:color-mix(in srgb,var(--mid) 72%,#fff);
-  --dark:var(--mid);
-}
 .valueHeading {width:100%;z-index:1;color:var(--charcoal)}
 #resultName {margin:0;font-weight:700;line-height:1.08;font-size:clamp(25px,2.4vw,35px);letter-spacing:-.06em;color:var(--charcoal)}
 #summary {margin:6px 0 0;font-size:15px;line-height:1.38;font-weight:500}
@@ -861,12 +840,10 @@ body:has(dialog[open]) { overflow:hidden }
 #details .back {color:var(--accent);margin-bottom:12px}
 #device {margin-top:23px;gap:17px 15px}
 #device :is(label,.fieldTitle) {color:var(--charcoal);font-weight:600;font-size:15px;letter-spacing:-.018em}
-#device label em {font-weight:400;font-style:normal;color:var(--body)}
 #device input:not([type=range]),#device select {height:47px;font-size:16px;padding-block:9px;border-radius:14px;border-color:#21212738;background-color:#fffefa}
 #device [aria-invalid=true]:not(.dataSelect) {border-color:#a53519}
 #device .dataSelect {position:absolute;width:1px;height:1px;clip-path:inset(50%);pointer-events:none;padding:0;border:0;margin:0}
 #deviceTypes,#conditionOptions {display:grid;gap:5px;grid-template-columns:repeat(6,minmax(0,1fr))}
-#deviceTypes {border:1px solid #2121271f;background:#fffdf8;padding:5px;border-radius:22px;box-shadow:0 5px 13px #21212706}
 #deviceTypes button,#conditionOptions button {display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;letter-spacing:-.03em;color:var(--charcoal);min-height:44px}
 #deviceTypes button {flex-direction:column;padding:11px 1px;font-size:clamp(11px,.98vw,14px);line-height:1.2;white-space:nowrap}
 #deviceTypes .icon {width:24px;height:24px}
@@ -874,8 +851,6 @@ body:has(dialog[open]) { overflow:hidden }
 #conditionOptions button {background:#fffefa;border:1px solid #21212738;font-size:14px;border-radius:14px;min-height:47px}
 #conditionOptions .icon {width:19px;height:19px}
 #conditionOptions button:hover,#deviceTypes button:hover {background:var(--light)}
-#device :is(#deviceTypes,#conditionOptions) button[aria-pressed=true] {background:var(--accent);color:#fff;border-color:transparent}
-#device #conditionOptions button:last-child[aria-pressed=true] {background:#8c3015}
 #device #conditionOptions:has(~[aria-invalid=true]) button {border-color:#b22525}
 .ageControl {display:grid;grid-template-columns:auto 1fr 84px;align-items:center;gap:10px 18px;padding-top:3px}
 .ageControl small {grid-column:1/-1}
@@ -896,23 +871,15 @@ body:has(dialog[open]) { overflow:hidden }
 #device #submitDevice {background:#212127;min-height:53px;margin-top:0;padding:12px 22px;gap:16px}
 #device #submitDevice:hover {background:var(--accent)}
 #warning {padding:13px 16px;background:#ffe8d8;border-radius:14px;font-size:15px}
-#preview {background:linear-gradient(148deg,var(--light),var(--mid));isolation:isolate}
-#preview.has-paint {background:linear-gradient(148deg,var(--light),color-mix(in srgb,var(--paint) 24%,var(--light)))}
-.previewArc {position:absolute;pointer-events:none;inset:-20% -90% -80% 24%;border:1px solid #fffa;border-radius:50%;transform:rotate(37deg);background:linear-gradient(105deg,transparent,var(--tone) 70%);z-index:-1}
-#preview::after {content:"";position:absolute;z-index:-1;inset:68% -60% -45% -28%;transform:rotate(-25deg);border-radius:50%;border:1px solid #ffffffa8;background:linear-gradient(155deg,#fff6,var(--tone));opacity:.75}
-#previewName {color:var(--charcoal);font-size:18px;letter-spacing:-.035em}
 #previewName span {font-size:14px;margin-top:4px;letter-spacing:0}
-#preview #filledDetails {color:var(--charcoal);position:absolute;bottom:22px;left:7%;width:86%;display:flex;align-items:center;gap:15px;font-size:13px;font-weight:600}
 #filledDetails div {flex:1;height:6px;overflow:hidden;background:#ffffff95;border-radius:20px}
 #filledDetails div::before {content:"";display:block;height:100%;width:var(--done);background:var(--accent);border-radius:20px}
 @media(min-width:960px){
-  #details {grid-template-columns:minmax(0,1.09fr) minmax(0,.91fr);gap:5.5%;align-items:start}
-  #preview {position:sticky;top:24px;align-self:start;margin-top:60px;height:clamp(510px,72svh,720px);border-radius:36px}
-  #preview .preview-stage {inset:11% 0 14%}
-  #preview:has(#modelFinishes button) .preview-stage {bottom:22%}
-  #previewName,#preview .preview-shadow {max-width:calc(100% - 148px)}
-  #previewName {top:23px;left:7%}
-  #preview #modelFinishes {margin-bottom:58px}
+  #details {grid-template-columns:49% 47%;gap:4%;align-items:start}
+  #preview {top:12svh;align-self:start;margin-top:40px;height:min(73svh,740px)}
+  #preview .preview-stage {inset:0 0 10%}
+  #preview:has(#modelFinishes button) .preview-stage {bottom:16%}
+  #preview .preview-shadow {max-width:calc(100% - 148px)}
   #preview .preview-shadow {top:92%}
   #preview[data-kind=keyboard] .preview-shadow {top:79%}
 }
@@ -922,8 +889,6 @@ body:has(dialog[open]) { overflow:hidden }
   #device {margin:0}
   #preview {padding-bottom:32px}
   #preview .preview-stage {bottom:12%}
-  #preview #filledDetails {bottom:10px;font-size:12px}
-  #preview #previewName {font-size:16px}
   #deviceTypes button {font-size:13px}
   #preview #modelFinishes button {height:30px}
 }
@@ -940,7 +905,6 @@ body:has(dialog[open]) { overflow:hidden }
   .ageControl {grid-template-columns:auto 1fr 68px;gap:10px}
   #device select {padding-left:10px;padding-right:27px;background-position:right 6px center}
   #quickNotes button {font-size:12px;padding:6px 9px}
-  #preview:has(#modelFinishes button:nth-child(4)) {min-height:228px}
 }
 @media(prefers-reduced-motion:no-preference){
   #deviceTypes button,#quickNotes button,#conditionOptions button {transition:background .25s,color .25s,transform .25s}
@@ -998,7 +962,6 @@ body:has(dialog[open]) { overflow:hidden }
 
 /* Follow a single board from the device check through handover. */
 #boardIntent,#boardRoute {width:100%;border-radius:18px;border:1px solid #21212738;background:#fffdf8;color:var(--charcoal);text-align:left;display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:16px}
-#device #boardIntent span {margin:0;line-height:1.25}
 #boardIntent:after,#boardRoute:after {content:'+';margin-left:auto;font-size:21px;line-height:1}
 #boardIntent[aria-pressed=true],#boardRoute[aria-pressed=true] {background:var(--accent);color:#fff;border-color:transparent}
 #boardIntent[aria-pressed=true]:after,#boardRoute[aria-pressed=true]:after {content:'✓'}
@@ -1137,7 +1100,6 @@ body:has(dialog[open]) { overflow:hidden }
 #device #boardIntent {border:0;padding:2px 0;background:none;justify-content:flex-start;color:var(--accent);font-size:15px}
 #device #boardIntent:after {order:-1;margin:0;content:"";width:36px;height:22px;border-radius:16px;background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px),#a7a7b2}
 #device #boardIntent[aria-pressed=true]:after {background:radial-gradient(circle at 25px 50%,white 7px,transparent 8px),var(--accent)}
-#device #boardIntent span {color:#666673}
 #result #partsStrip #resultMaterials {padding:5px 0;font-size:15px}
 @media(max-width:350px),(min-width:800px) and (max-width:1000px){
   .story .heroActions {gap:10px}
@@ -1203,9 +1165,9 @@ body {
 }
 body .button,.story .hero .button,#next .button {background:var(--button-ink);font-weight:600;letter-spacing:-.02em}
 body .button:hover,.story .hero .button:hover,#next .button:hover{background:var(--accent)}
-#picker,#deviceTypes {border:1px solid var(--edge);border-radius:var(--curve);box-shadow:var(--shadow-soft);background:color-mix(in srgb,var(--surface) 89%,transparent)}
+#picker {border:1px solid var(--edge);border-radius:var(--curve);box-shadow:var(--shadow-soft);background:color-mix(in srgb,var(--surface) 89%,transparent)}
 #picker button,#deviceTypes button {font-weight:550;letter-spacing:-.015em}
-#picker:before,#picker button,#deviceTypes button {border-radius:calc(var(--curve) - 5px)}
+#picker:before,#picker button {border-radius:calc(var(--curve) - 5px)}
 .story .hero #intro {text-wrap:pretty;letter-spacing:-.018em}
 #openRates span {font-size:1.08em}
 #heroMaterials,#tourLink {color:var(--accent)}
@@ -1321,7 +1283,7 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
   mask-composite:intersect;
 }
 body:has(#journeyWaves) footer {margin-inline:5.5%;max-width:45vw}
-#result,#next {width:min(89%,1580px);max-width:none;padding-top:clamp(0px,1vh,12px)}
+#details,#result,#next {width:min(89%,1580px);max-width:none;padding-top:clamp(0px,1vh,12px)}
 #result .valuation,#next .planGrid {display:grid;grid-template-columns:49% 47%;gap:4%;margin:0;align-items:start}
 #result .valueTools,#next #planDesk {grid-area:1/1;min-width:0;min-height:0;box-shadow:none;border:0;padding:0;background:none}
 #result .valueScene,#next .planHero {
@@ -1337,11 +1299,11 @@ body:has(#journeyWaves) footer {margin-inline:5.5%;max-width:45vw}
 #orbit svg {stroke:#ffffffa8;stroke-width:1}
 #orbitFill {stroke-width:2.5}
 #orbit canvas {width:126%;pointer-events:none}
-#result .back,#next .back {margin:0 0 18px;color:var(--accent);font-size:16px;min-height:32px}
-#result h1,#next #prepare {font-size:clamp(42px,5.5vw,94px);letter-spacing:-.075em;line-height:1;max-width:none;margin:12px 0 24px}
+#details .back,#result .back,#next .back {margin:0 0 18px;color:var(--accent);font-size:16px;min-height:32px}
+#details h1,#result h1,#next #prepare {font-size:clamp(42px,5.5vw,94px);letter-spacing:-.075em;line-height:1;max-width:none;margin:12px 0 24px}
 #valueTitle span,#prepare span {color:var(--headline)}
 #next #prepare::after {content:'.';color:var(--headline)}
-#resultName,#next #planModel {font-weight:600;font-size:18px;letter-spacing:-.025em;color:var(--accent);margin:0;max-width:none;overflow-wrap:anywhere}
+#details #previewName,#resultName,#next #planModel {font-weight:600;font-size:18px;letter-spacing:-.025em;color:var(--accent);margin:0;max-width:none;overflow-wrap:anywhere}
 #result .valueHeading {width:100%}
 #summary,#next #planEstimate {margin:5px 0 0;font-size:15px;color:var(--body);max-width:none;font-weight:450}
 #result .pair,#result.boardOpen .pair {display:block;margin:0}
@@ -1428,4 +1390,67 @@ body:has(#journeyWaves) footer {margin-inline:5.5%;max-width:45vw}
   #result.boardOpen .valueHeading,#result.boardOpen h1 {width:100%;max-width:none}
   #result.boardOpen .turntable {height:auto}
   #next #planSwitch button {font-size:14px}
+}
+
+/* Device details share the same open stage and reading column as the quote. */
+#details h1 {font-weight:700;margin-bottom:12px}
+#previewName {display:block;line-height:1.3}
+#previewName span {display:inline;margin-left:8px;color:var(--body)}
+#filledDetails {display:flex;align-items:center;gap:14px;color:var(--body);font-size:14px}
+#filledDetails div {max-width:140px;background:var(--edge);height:4px}
+#device {margin-top:16px;gap:15px 22px}
+#device #deviceTypes,#device #conditionOptions {padding:0;gap:0;border-bottom:1px solid var(--edge)}
+#device :is(#deviceTypes,#conditionOptions) button {
+  background:none;border-radius:0;border:0;position:relative;min-width:0;
+}
+#device :is(#deviceTypes,#conditionOptions) button:is(:hover,[aria-pressed=true]) {
+  background:none;color:var(--accent)
+}
+#device :is(#deviceTypes,#conditionOptions) button[aria-pressed=true] {box-shadow:inset 0 -3px currentColor}
+#device #conditionOptions button:last-child[aria-pressed=true] {color:#982514}
+#device #conditionOptions:has(~[aria-invalid=true]) {border-color:#a53519}
+#device #conditionOptions {margin-top:0}
+#device :is(input:not([type=range]),select):not(.dataSelect) {
+  background-color:transparent;border-radius:0;border-width:0 0 1px;
+  border-color:#21212755;padding-left:0;margin-top:0;height:43px
+}
+#device select:not(.dataSelect) {background-position:right center;padding-right:24px}
+#device :is(input,select):not(.dataSelect):hover {border-color:var(--accent)}
+#device :is(input,select):not(.dataSelect)[aria-invalid=true] {border-color:#a53519}
+#device #age {padding:0}
+#faultDetails {border-bottom:1px solid var(--edge);padding:0}
+#faultDetails summary {font-size:15px;align-items:center;padding:7px 0}
+#faultDetails summary:after {color:var(--accent)}
+#privacyNote {margin-bottom:12px}
+#quickNotes button {padding:6px 10px 6px 0;background:none;border:0}
+#quickNotes button[aria-pressed=true] {text-decoration:underline;text-underline-offset:4px}
+#device #boardIntent {width:fit-content;min-height:34px}
+#device #submitDevice {width:fit-content;padding-inline:26px}
+#preview #inspectButton {top:auto;bottom:0;right:50%;transform:translateX(50%);background:var(--charcoal);color:white;border:0}
+#preview #inspectButton:hover {background:var(--accent)}
+#preview #modelFinishes {margin-bottom:54px}
+#preview .preview-shadow {opacity:.6}
+@media(max-width:959px){
+  #details {position:relative;grid-template-columns:minmax(0,1fr);gap:0}
+  #details .deviceIntro {width:60%;min-height:164px}
+  #details h1 {font-size:clamp(34px,7.5vw,52px);margin:7px 0 10px;max-width:7em}
+  #details #previewName {font-size:15px}
+  #previewName span {display:block;margin:2px 0 0;font-size:13px}
+  #filledDetails {font-size:12px;gap:8px}
+  #filledDetails div {max-width:70px}
+  #details #preview {display:contents}
+  #preview .preview-stage {inset:22px 0 auto auto;width:39%;height:144px;overflow:clip}
+  #preview #inspectButton {position:absolute;top:166px;bottom:auto;right:19.5%;padding:7px 12px;font-size:12px}
+  #preview #modelFinishes {grid-row:3;order:0;margin:4px 0 6px;justify-self:end}
+  #preview #modelFinishes button {height:36px}
+  #device {grid-row:4;gap:12px 14px;margin-top:2px}
+  #device #conditionOptions button {gap:3px}
+  #deviceTypes {grid-template-columns:1fr 1.22fr 1fr 1.08fr 1.4fr 1.25fr}
+  #device #submitDevice {font-size:16px}
+}
+@media(min-width:901px) and (max-width:959px){
+  body:has(#details:not([hidden])) #journeyWaves {position:absolute;height:310px;mask-image:linear-gradient(transparent,#000 50%,transparent)}
+}
+@media(max-width:365px){
+  #device .field-group {grid-column:1/-1}
 }
