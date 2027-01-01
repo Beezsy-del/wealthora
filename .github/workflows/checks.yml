@@ -1,0 +1,24 @@
+name: Check Wealthora
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: ONNXRUNTIME_NODE_INSTALL=skip npm ci
+      - run: npm test
+      - run: node tools/build.mjs
+      - if: github.event_name == 'push'
+        run: node tools/check-olx.mjs
