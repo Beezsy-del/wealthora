@@ -1,0 +1,31 @@
+{
+  "source": "https://s3n.cashify.in/imageLibrary/Whitepaper_2025_0858d49f7d0d.pdf",
+  "target": "historical seller bracket membership",
+  "algorithm": "CatBoost 1.2.10",
+  "trainPeriod": "2024",
+  "testPeriod": "H1 2025",
+  "trainEntries": 21,
+  "testEntries": 21,
+  "model": {
+    "meanAbsoluteBandError": 1.619,
+    "unroundedMeanAbsoluteBandError": 1.629,
+    "exact": 3,
+    "withinOne": 11
+  },
+  "previousModelMedian": {
+    "meanAbsoluteBandError": 1.714,
+    "unroundedMeanAbsoluteBandError": 1.714,
+    "exact": 2,
+    "withinOne": 8
+  },
+  "constantMedian": {
+    "meanAbsoluteBandError": 1.714,
+    "unroundedMeanAbsoluteBandError": 1.714,
+    "exact": 3,
+    "withinOne": 9
+  },
+  "refitEntries": 42,
+  "distinctModels": 25,
+  "individualPayments": 0,
+  "servePredictions": false
+}

@@ -1310,3 +1310,7 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
 #rateStatus button{text-decoration:underline;color:var(--accent);text-underline-offset:3px}
 #rates :disabled{opacity:.6;cursor:wait}
 @media(min-height:541px){#rates[open]{height:min(760px,88dvh)}}
+
+#pastBuybacks {padding:16px 0;border-bottom:1px solid currentColor}
+#pastBuybacks p {margin:6px 0}
+#pastBuybacks a {display:block;padding:8px 0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;line-height:1.45}
