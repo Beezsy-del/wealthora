@@ -40,7 +40,15 @@ test('signed directory exposes only the public key and binds it to Wealthora',as
   const published=await serve(new Request(origin+path),upstream);
   assert.equal(published.status,200);
   assert.equal(published.headers.get('signature'),headers.Signature);
+  assert.equal(published.headers.get('signature-input'),headers['Signature-Input']);
   assert.equal(await published.text(),body);
+  const head=await serve(new Request(origin+path,{method:'HEAD'}),upstream);
+  assert.equal(head.status,200);
+  assert.equal(head.body,null);
+  assert.equal(head.headers.get('content-digest'),headers['Content-Digest']);
+  const incomplete=await upstream('https://wealthora-ten.vercel.app/api/bot-directory');
+  incomplete.headers.delete('content-digest');
+  assert.equal((await serve(new Request(origin+path),async()=>incomplete)).status,503);
   assert.equal((await serve(new Request(origin+'/other'),upstream)).status,404);
   assert.equal((await serve(new Request('https://other.example'+path),upstream)).status,503);
   const [key]=JSON.parse(body).keys;
