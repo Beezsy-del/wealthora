@@ -96,12 +96,12 @@ resaleFeeds.push({source:'Sparexo',url:spareUrl,parse(html){
 }});
 
 // Rebuild rows from public identifiers. Never spread workflow input into the index.
-export function resaleRow(feed,[id,price,detail]){
+export function resaleRow(feed,[id,price,detail],checked=Date.now()){
   if(!Number.isSafeInteger(price)||price<=0||price>=1000000)return;
   if(feed.source==='Sparexo'){
     if(id!=='PowerCore 20000'||typeof detail!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(detail))return;
     const date=new Date(detail);
-    if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==detail||Date.parse(detail+'T23:59:59+05:30')<Date.now())return;
+    if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==detail||Date.parse(detail+'T23:59:59+05:30')<checked)return;
     return spareRow(price,detail);
   }
   if(typeof id!=='string'||!/^\d{1,12}$/.test(id)||typeof detail!=='string'||detail.length>160||

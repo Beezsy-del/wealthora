@@ -22,6 +22,11 @@ export async function collect(read=readResale,pause=delay){
     }
     await pause(1000);
   }
+  // Leave room for the second site. Never publish a truncated feed.
+  while(Buffer.byteLength(JSON.stringify(groups))>60000){
+    groups.sort((a,b)=>Buffer.byteLength(JSON.stringify(a))-Buffer.byteLength(JSON.stringify(b)));
+    console.warn('Skipping oversized feed',groups.pop().url);
+  }
   const batch=JSON.stringify(groups);
   decodeBatch(batch);
   return batch;

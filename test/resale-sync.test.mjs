@@ -49,3 +49,9 @@ test('rejects contact information and mismatched accessories in public titles',(
   for(const title of ['WiFi Router 12345 67890','WiFi Router @seller','<b>WiFi Router','USB cable'])
     assert.throws(()=>check(title));
 });
+test('an offer expiring in transit leaves independent feed prices intact',()=>{
+  const checked=Date.parse('2026-12-31T23:59:58+05:30');
+  const offer={...spare,checked,prices:[['PowerCore 20000',1418,'2026-12-31']]};
+  const groups=decodeBatch(JSON.stringify([{...keyboard,checked},offer]),checked+3000);
+  assert.deepEqual(groups.map(g=>g.feed.source),['TechEnclave']);
+});
