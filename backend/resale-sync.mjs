@@ -4,10 +4,14 @@ import {resaleFeeds,resaleRow} from './resale.mjs';
 import {readResale} from './resale-reader.mjs';
 import {compact,decodeBatch} from './resale-batch.mjs';
 
-export async function collect(read=readResale,pause=delay){
+export async function collect(read=readResale,pause=delay,feeds=resaleFeeds,deadline=Infinity){
   const groups=[],blocked=new Set();
-  for(const feed of resaleFeeds){
+  let previous;
+  for(const feed of feeds){
     if(blocked.has(feed.source))continue;
+    if(previous===feed.source)await pause(1000);
+    if(Date.now()>=deadline)break;
+    previous=feed.source;
     try{
       const matches=feed.parse(await read(feed));
       const unique=new Map();
@@ -20,7 +24,6 @@ export async function collect(read=readResale,pause=delay){
       console.warn(feed.url,error.message);
       if(/^HTTP (403|429)/.test(error.message))blocked.add(feed.source);
     }
-    await pause(1000);
   }
   // Leave room for the second site. Never publish a truncated feed.
   while(Buffer.byteLength(JSON.stringify(groups))>60000){

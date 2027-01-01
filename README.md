@@ -18,7 +18,17 @@ Only live TechEnclave asking prices with matching models or supported accessory 
 
 ### Scheduled resale collection
 
-TechEnclave and Sparexo returned HTTP 403 from GitHub's hosted machines. A signed-in Mac can read these public pages twice daily and send only matched public listing fields to the existing GitHub workflow. The Mac needs Node 24.2+ and a GitHub CLI login with permission to run workflows for Beezsy-del/wealthora. The Supabase write key stays in GitHub. Workflow inputs and prices are public. Never send customer data.
+The cloud schedule runs at 07:11 and 19:11 India time (01:41 and 13:41 UTC). GitHub Actions may start late. Once deployed, the schedule runs with the laptop off. It uses standard [GitHub Actions runners](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) in this public repository and the existing [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) within its limits for personal, non-commercial use. GitHub can [disable schedules after 60 days of inactivity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
+
+GitHub-hosted machines received HTTP 403 from both sources. The cloud job asks Wealthora's Vercel function in Mumbai to read only the ten configured public pages. The function verifies a short-lived GitHub identity for this repository's main price workflow. It accepts no source URL or credentials from a visitor. The domain in backend/cloud-auth.mjs and repository identifiers must match the production project. Only the separate GitHub publishing job has the Supabase write token.
+
+After an approved deployment, run the main price workflow with both cloud and dry_run selected. Check the real source counts before relying on the schedule. A branch cloud run checks the GitHub signature and uses sample prices, so it cannot confirm access from Vercel. Run cloud alone on main to publish. Compare the checked times in market_prices with the workflow start and allow up to 15 minutes for the site cache.
+
+If a site blocks public reads or has no matches, old observations keep their expiry. A missing source raises a workflow warning and two empty sources fail the cloud run. The other scheduled price run remains independent. The optional Mac collector can stay enabled during verification. Supabase keeps the newest observations per feed.
+
+#### Optional Mac fallback
+
+The Mac needs Node 24.2+ and a GitHub CLI login with permission to run workflows for Beezsy-del/wealthora. The Supabase write key stays in GitHub. Workflow inputs and prices are public. Never send customer data.
 
 - Run `node backend/resale-sync.mjs` to check both sources locally without sending anything.
 - After approval and merge, run `node tools/resale-schedule.mjs --install` once on the Mac from the updated main branch. This starts collection immediately and at 08:05 and 20:05 local time. The site can be closed. Repeat installation after changing the reader, as it uses a standalone copy under ~/Library/Application Support/Wealthora/resale.

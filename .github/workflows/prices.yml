@@ -2,8 +2,13 @@ name: Refresh public market prices
 on:
   schedule:
     - cron: '17 2,14 * * *'
+    - cron: '41 1,13 * * *'
   workflow_dispatch:
     inputs:
+      cloud:
+        description: Collect public resale prices using Vercel
+        type: boolean
+        default: false
       resale:
         description: Public resale prices from the scheduled collector
         type: string
@@ -18,9 +23,36 @@ on:
         default: false
 permissions:
   contents: read
-concurrency: ${{ inputs.resale && 'resale-prices' || 'public-prices' }}
+concurrency: ${{ (inputs.resale || inputs.cloud || github.event.schedule == '41 1,13 * * *') && 'resale-prices' || 'public-prices' }}
 jobs:
+  cloud:
+    if: (inputs.cloud || github.event.schedule == '41 1,13 * * *') && !inputs.resale
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - if: github.ref == 'refs/heads/main'
+        run: node backend/collect-cloud.mjs
+      - if: github.ref != 'refs/heads/main'
+        run: node tools/check-cloud-auth.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resale
+          path: resale.json
+          if-no-files-found: error
+          retention-days: 1
   collect:
+    needs: cloud
+    if: "!cancelled() && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,7 +67,13 @@ jobs:
         env:
           RESALE_BATCH: ${{ inputs.resale }}
         run: node backend/index-resale.mjs
-      - if: inputs.resale == ''
+      - if: needs.cloud.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: resale
+      - if: needs.cloud.result == 'success'
+        run: node backend/index-resale.mjs --cloud
+      - if: inputs.resale == '' && needs.cloud.result == 'skipped'
         run: node backend/refresh.mjs --force ${{ inputs.recovery && '--recovery' || '' }}
       - run: node backend/export-market.mjs
       - uses: actions/upload-artifact@v4
@@ -45,6 +83,7 @@ jobs:
           retention-days: 1
   publish:
     needs: collect
+    if: "!cancelled() && needs.collect.result == 'success'"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

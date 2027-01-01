@@ -4,7 +4,9 @@
   "buildCommand":"node tools/build.mjs",
   "outputDirectory":"dist",
   "installCommand":"ONNXRUNTIME_NODE_INSTALL=skip npm ci",
-  "functions":{"api/*.mjs":{
+  "functions":{
+    "api/resale.mjs":{"regions":["bom1"],"maxDuration":60},
+    "api/{quote,search,market}.mjs":{
     "includeFiles":"{backend/schema.sql,backend/prices.json.gz,models/bge-small-en-v1.5/**,node_modules/onnxruntime-node/bin/napi-v3/linux/x64/**}",
     "excludeFiles":"{node_modules/onnxruntime-node/bin/napi-v3/{darwin,win32,linux/arm64}/**,node_modules/onnxruntime-web/dist/*.wasm}",
     "maxDuration":30
