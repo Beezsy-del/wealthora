@@ -175,3 +175,5 @@ npm test
 Training uses distinct listing IDs, at least five per product group. The test set reserves about one in five ads within each group by hashed ID. It measures unseen ads for known products in the same period. It cannot measure future prices or completed transactions. Other tech groups may span different brands. The model has no reliable age or condition labels.
 
 Compare the model and median errors in backend/asking-model.json before publishing. The final fit uses all eligible ads and stores one prediction for each supported combination. Keep a copy of the report in private.asking_models under a unique version. Predictions expire after 30 days and need at least five matching current asks. A moderate confidence label requires five listings, a check within 24 hours and an upper quartile no more than 1.6 times the lower quartile. This label describes listing evidence only.
+
+See [Indian used electronics sales](docs/verified-sales-research.md) for the separate historical buyback experiment and its limits.

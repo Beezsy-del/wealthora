@@ -1,0 +1,35 @@
+{
+  "source": "https://s3n.cashify.in/imageLibrary/Whitepaper_2025_0858d49f7d0d.pdf",
+  "currency": "INR",
+  "market": "IN",
+  "target": "historical seller bracket membership",
+  "boundaries": [10000, 15000, 20000, 30000, 45000, 60000],
+  "periods": [
+    {
+      "period": "2024",
+      "page": 15,
+      "bands": [
+        ["Redmi Note 8", "Redmi Note 9 Pro", "Redmi Note 9 Pro Max"],
+        ["OnePlus Nord CE 2 Lite 5G", "iPhone 8", "iPhone SE 2020"],
+        ["iPhone 11", "iPhone X", "iPhone XR"],
+        ["iPhone 11", "iPhone 12", "iPhone 12 Mini"],
+        ["iPhone 12", "iPhone 12 Pro", "iPhone 13"],
+        ["iPhone 12 Pro", "iPhone 12 Pro Max", "iPhone 13 Pro"],
+        ["iPhone 13 Pro", "iPhone 13 Pro Max", "iPhone 14 Pro"]
+      ]
+    },
+    {
+      "period": "H1 2025",
+      "page": 16,
+      "bands": [
+        ["Redmi Note 9 Pro", "iPhone 11", "iPhone XR"],
+        ["iPhone 11", "iPhone 12", "iPhone 12 Mini"],
+        ["Galaxy S22", "iPhone 12", "iPhone 13"],
+        ["iPhone 12 Pro", "iPhone 13", "iPhone 14"],
+        ["iPhone 13 Pro", "iPhone 13 Pro Max", "iPhone 15"],
+        ["Galaxy S24 Ultra", "iPhone 14 Pro", "iPhone 14 Pro Max"],
+        ["Galaxy S25 Ultra", "iPhone 15 Pro Max", "iPhone 16 Pro Max"]
+      ]
+    }
+  ]
+}

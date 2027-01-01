@@ -408,7 +408,9 @@ async function showResult(){
   const high=prices.scrap?.high??prices.recycling;
   const sell=prices.resale>high;
   const close=prices.resale>=low && prices.resale<=high;
-  byId("evidence").hidden=!prices.sources?.length;
+  const history=blocked?[]:prices.buybackHistory||[];
+  renderBuybackHistory(history);
+  byId("evidence").hidden=!prices.sources?.length&&!history.length;
   byId("evidence").open=false;
   renderRates(byId("references"),prices.sources??[]);
 
@@ -2349,6 +2351,27 @@ const pastAds={
   'Logitech M185':[200,'21 Jun 2024','https://techenclave.com/t/wireless-mice-apple-logitech-and-tecmac/269257'],
   'Logitech K380':[1200,'10 Dec 2025','https://techenclave.com/t/logitech-k380-bluetooth-keyboard/407179']
 };
+function renderBuybackHistory(history){
+  const panel=byId('pastBuybacks');
+  panel.replaceChildren();
+  panel.hidden=!history.length;
+  if(panel.hidden)return;
+  const heading=document.createElement('strong');
+  heading.textContent='Past Cashify buybacks';
+  const note=document.createElement('p');
+  note.textContent='This model was a top seller in these price brackets. Storage and condition varied. These historical figures don’t affect your estimate.';
+  panel.append(heading,note);
+  for(const row of history){
+    const link=document.createElement('a');
+    link.href=row.source;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    const ranges=row.ranges.map(({from,to})=>from===null?'Under '+money(to):to===null?
+      money(from)+'+':money(from)+'–'+money(to));
+    link.textContent=(row.period==='H1 2025'?'Jan–Jun 2025':row.period)+' · '+ranges.join(' and ')+' ↗';
+    panel.append(link);
+  }
+}
 function showListingEvidence(data,blocked){
   const panel=byId('quoteEvidence');
   panel.open=false;
