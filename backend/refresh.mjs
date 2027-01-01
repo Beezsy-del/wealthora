@@ -31,6 +31,7 @@ async function readPage(feed){
 const db=openStore();
 let count=0,olxAttempts=0,olxFeeds=0,olxPrices=0;
 for(const feed of sources){
+  if(process.argv.includes('--accessories')&&!/techenclave[.]com|sparexo[.]com|q-(?:logitech-)?(?:m185|k380)$|q-anker-power/.test(feed.url))continue;
   if(process.argv.includes('--recovery') && !feed.render && !feed.url.includes('s24-ultra') && !feed.url.includes('ibjarates') && !feed.url.includes('hakimieco'))continue;
   if(process.argv.includes("--other") && !feed.tech && !feed.render)continue;
   const prior=db.prepare('select * from refresh_log where feed=?').get(feed.url);

@@ -41,7 +41,7 @@
 </svg>
 <header class="wrap">
   <a href="#home" class="logo" aria-label="Wealthora home">wealthora<span>.</span></a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a id="navMaterials" href="#details">Parts &amp; metals</a><button id="openRates">Price guide</button><a href="#faq">FAQs</a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a id="navMaterials" href="#details">Parts &amp; metals</a><button id="openRates" aria-haspopup="dialog">Price guide <span aria-hidden="true">↗</span></button><a href="#faq">FAQs</a>
     <span class="marketCity"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>Bengaluru</span>
   </nav>
   <div id="progress" hidden aria-label="Your progress" role="group">
@@ -59,11 +59,17 @@
   </div>
 </dialog>
 <dialog id="rates" aria-labelledby="guideTitle">
-  <div class="guideHead"><h2 id="guideTitle">India price guide</h2><button aria-label="Close price guide" id="closeRates">×</button></div>
-  <p>Public prices in rupees. Follow a source for its location and terms. A buyback maximum or asking price can differ from the final sale.</p>
-  <form autocomplete="off" id="marketSearch"><input id="rateQuery" spellcheck="false" type="search" maxlength="90" aria-label="Search all prices" placeholder="Local search · no personal data"><button>Search</button></form>
-  <label>Browse by category<select id="rateFilter"></select></label>
-  <div id="rateList" aria-live="polite"></div>
+  <div class="guideTop">
+    <div class="guideHead"><h2 id="guideTitle">India price guide<span>.</span></h2><button aria-label="Close price guide" id="closeRates">×</button></div>
+    <p>Compare asking prices, buyback limits and scrap rates. Select a price to see its source.</p>
+    <form autocomplete="off" id="marketSearch">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="rateQuery" spellcheck="false" type="search" maxlength="90" aria-label="Search all prices" placeholder="Search devices or parts"><button>Search</button>
+    </form>
+    <div class="rateControls"><select aria-label="Category" id="rateFilter"></select><select aria-label="Price source" id="sourceFilter"><option value="">All sources</option></select></div>
+    <div id="rateStatus" role="status"></div>
+  </div>
+  <div id="rateList"></div>
 </dialog>
 <dialog id="materialsPanel" aria-labelledby="materialsTitle">
   <div class="guideHead"><h2 id="materialsTitle">Parts &amp; metals</h2><button id="closeMaterials" aria-label="Close parts and metals">×</button></div>
@@ -434,6 +440,7 @@
             <strong></strong><small></small><b hidden>Higher</b>
           </button>
         </div>
+        <details id="priceBasis" hidden><summary></summary><p></p><div id="contextPrices"></div></details>
         <button id="boardRoute" aria-pressed="false" hidden><span>Parts &amp; metals</span><strong></strong></button>
         <section id="boardPanel" hidden aria-label="Board estimate">
           <div id="metalChoices" role="group" aria-label="Explore the board"></div>
@@ -474,7 +481,6 @@
       <button id="resultMaterials" aria-haspopup="dialog">Browse scrap rates ↗</button>
     </div>
     <div class="quoteNotes">
-      <p id="asking" hidden></p>
       <details id="evidence" hidden><summary>Market prices and sources</summary><p>Prices are shown in their original units. Component and metal rates are separate references. Never open a battery to weigh it.</p><div id="references"></div></details>
       <details id="math"><summary>How we estimated this</summary><p></p><ul></ul></details>
     </div>

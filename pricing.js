@@ -10,7 +10,7 @@ const phones = {
 const categories = {
   phone: {name:"Phone", color:"jade", models:phones, base:7000, decay:.75,
     grams:{gold:.03,copper:18,aluminium:25,lithium:2},
-    intro:"Compare Indian resale and recycling prices. See what the parts could earn, then plan a safe handover.",
+    intro:"See what you could get for resale, recycling or parts. Then plan a safe handover.",
     check:"Check the screen, cameras and charging port. Back up and erase personal data before resale.",
     recover:"A recycler can separate the battery, copper coils and circuit board for specialist processing."},
   keyboard: {name:"Keyboard", color:"gold", models:{Apple:{"Magic Keyboard for Mac":5000},Logitech:{"MX Keys Mini":3670,"K380":1100,"K120":350},Keychron:{"K2":3600}},base:600,decay:.8,

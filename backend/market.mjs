@@ -31,8 +31,9 @@ export function current(db,now=Date.now()){
   const seen=new Set();
   return db.prepare('select * from price_index where checked between ? and ? order by checked desc').all(now-7*day,now).flatMap(row=>{
     const item=JSON.parse(row.payload);
-    const ttl=['ask','metal','component'].includes(item.type)?2:7;
+    const ttl=['ask','metal','component','openbox'].includes(item.type)?2:7;
     if(now-row.checked>ttl*day || row.embedding.byteLength!==384*4) return [];
+    if(item.validUntil&&!(Date.parse(item.validUntil+'T23:59:59+05:30')>=now))return [];
     if(item.published){
       // Indian rate sheets use local calendar dates with no time of day.
       const elapsed=now-Date.parse(item.published+'T00:00:00+05:30');
@@ -71,7 +72,7 @@ async function otherMarket(context,candidates,input){
     weightGrams:.25,rateKg:bulk.low,weightUrl:'https://www.samsung.com/ca/memory-storage/memory-card/memory-card-pro-endurance-64gb-mb-mj64ka-am/'}:null);
   const asks=rows.filter(r=>r.type==='ask').sort((a,b)=>a.low-b.low);
   const count=asks.length,mid=Math.floor(count/2);
-  const benchmark=count>=3?{type:'ask',source:'OLX India',label:group,count,
+  const benchmark=count>=3?{type:'ask',source:[...new Set(asks.map(a=>a.source))].join(' + '),label:group,count,
     low:(asks[mid].low+asks[count-1-mid].low)/2}:null;
   return {...context,benchmark,scrap,comparison:group,askCount:count,
     sources:[...directItems,bulk,...asks].filter(Boolean)};
@@ -92,12 +93,13 @@ export async function retrieve(db,input){
   const ranked=await rank(candidates.filter(r=>r.kind==='*'||r.kind.split(',').includes(input.kind)),
     [input.kind,input.brand,input.model,'India resale recycling'].join(' '))
     .catch(()=>candidates.filter(r=>r.kind==='*'||r.kind.split(',').includes(input.kind)).map(({vector,...item})=>item));
+  const related=ranked.filter(r=>r.type==='openbox'&&matches(r,input));
   const exact=ranked.filter(r=>['ask','ceiling'].includes(r.type)&&matches(r,input));
   const asks=exact.filter(r=>r.type==='ask').sort((a,b)=>a.low-b.low);
   const mid=Math.floor(asks.length/2);
   const median=asks.length>=3 ? (asks[mid].low+asks[asks.length-1-mid].low)/2 : null;
   const benchmark=exact.find(r=>r.type==='ceiling') ||
-    (median?{type:'ask',source:'OLX India',label:asks[0].label,low:median,count:asks.length}:null);
+    (median?{type:'ask',source:[...new Set(asks.map(a=>a.source))].join(' + '),label:asks[0].label,low:median,count:asks.length}:null);
   // Prefer a general recycler rate for comparisons. Keep regional alternatives visible.
   const eligible=ranked.filter(r=>r.type==='scrap' && r.unit==='unit' && r.kind!=='other' &&
     (!r.label.startsWith('Dead')||input.condition==='Damaged'));
@@ -111,7 +113,7 @@ export async function retrieve(db,input){
     }
   }
   const components=ranked.filter(r=>r.type==='component'||(r.type==='scrap'&&r!==scrap)).slice(0,4);
-  return {...context,benchmark,scrap,sources:[...exact.slice(0,6),scrap,...components,...materials].filter(Boolean)};
+  return {...context,benchmark,scrap,sources:[...exact.slice(0,6),...related,scrap,...components,...materials].filter(Boolean)};
 }
 
 async function rank(candidates,text){
@@ -122,5 +124,18 @@ async function rank(candidates,text){
   })).sort((a,b)=>b.similarity-a.similarity);
 }
 export async function search(db,text){
-  return (await rank(current(db),text)).slice(0,8);
+  const rows=current(db);
+  // For a catalog model, a similar product is never evidence of its price.
+  const query=normalize(text);
+  for(const [kind,category] of Object.entries(pricing.categories)){
+    for(const [brand,models] of Object.entries(category.models)){
+      for(const model of Object.keys(models)){
+        if(query===normalize(model)||query===normalize(brand+model)){
+          return rows.filter(row=>row.brand&&row.model&&matches(row,{kind,brand,model}))
+            .map(({vector,...row})=>row);
+        }
+      }
+    }
+  }
+  return (await rank(rows,text)).slice(0,8);
 }
