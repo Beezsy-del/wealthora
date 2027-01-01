@@ -218,7 +218,7 @@ function finishChange(){
   if(picker.dataset.displayed!==kind.value)writeHero(kind.value);
   document.body.dataset.color=categories[kind.value].color;
   byId('signal').setAttribute('hidden','');
-  waves.style.translate='';
+  ribbons.style.translate='';
   shadow.style.opacity='';
   for(const node of heroLines){
     node.style.removeProperty('translate');
@@ -233,11 +233,13 @@ function beginChange(key){
   const animate=previous && previous!==key && !reduceMotion.matches && !byId('home').hidden;
   if(!animate){finishChange();return;}
   const button=picker.children[kind.selectedIndex].getBoundingClientRect();
-  const frame=stage.getBoundingClientRect();
-  const x=button.left+button.width/2-frame.left,y=button.top+button.height/2-frame.top;
+  const x=button.left+button.width/2,y=button.top+button.height/2;
   const signal=byId('signal');
-  const ox=frame.width*(frame.width<800?.5:.71),oy=frame.height*(frame.width<800?.74:.52);
-  const radius=(cx,cy)=>Math.hypot(Math.max(cx,frame.width-cx),Math.max(cy,frame.height-cy));
+  // The sweep starts at the tapped control and opens over the incoming model.
+  const frame=stage.getBoundingClientRect();
+  const ox=frame.left+frame.width*(frame.width<800?.5:.71);
+  const oy=frame.top+frame.height*(frame.width<800?.74:.52);
+  const radius=(cx,cy)=>Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
   const dir=Math.sign(kind.selectedIndex-Object.keys(categories).indexOf(previous));
   const now=performance.now();
   // An early second tap redirects the current pulse. A later tap takes
@@ -279,13 +281,13 @@ function advanceChange(time){
     target.style.translate=shift*22+'% 0';
     target.style.rotate=shift*19+'deg';
   }
-  const expand=release(ramp(p,.01,.34)),clear=release(ramp(p,.38,.88));
+  const expand=ease(ramp(p,0,.42)),clear=release(ramp(p,.48,.94));
   byId('front').setAttribute('r',change.extent*expand);
-  byId('echo').setAttribute('r',change.extent*release(ramp(p,.055,.41)));
+  byId('echo').setAttribute('r',change.extent*ease(ramp(p,.07,.50)));
   byId('clear').setAttribute('r',change.clear*clear);
-  byId('scan').setAttribute('r',change.clear*release(ramp(p,.39,.87)));
-  byId('signal').style.opacity=1-ease(ramp(p,.68,.87));
-  waves.style.translate=change.dir*(p<.32?-7*ease(p/.32):10*(1-release(ramp(p,.33,.98))))+'% 0';
+  byId('scan').setAttribute('r',change.clear*release(ramp(p,.49,.94)));
+  byId('signal').style.opacity=(.48+.47*ease(ramp(p,.22,.46)))*(1-ease(ramp(p,.63,.93)));
+  ribbons.style.translate=change.dir*(p<.32?-7*ease(p/.32):10*(1-release(ramp(p,.33,.98))))+'% 0';
   shadow.style.opacity=1-.52*Math.sin(Math.PI*ease(ramp(p,.17,.85)));
   heroLines.forEach((node,i)=>{
     const exit=ease(ramp(p,.025*i,.20+.025*i));
@@ -1010,14 +1012,14 @@ function makeAtlas() {
   // independent of the lights shining on the front glass.
   p.save();
   tile(5);
-  p.fillStyle="#021415";
+  p.fillStyle="#171538";
   p.fillRect(0,0,512,1024);
   p.beginPath();
   p.rect(0,0,512,1024);
   p.clip();
   for(let i=0;i<900;i++) {
     const t=i/900;
-    p.strokeStyle="hsl("+(153+t*28)+" 76% "+(10+68*Math.pow(Math.sin(t*Math.PI*2),8))+"%)";
+    p.strokeStyle="hsl("+(226+t*34)+" 76% "+(10+68*Math.pow(Math.sin(t*Math.PI*2),8))+"%)";
     p.lineWidth=1.6;
     p.beginPath();
     p.moveTo(-20,420+800*t);
@@ -1371,7 +1373,7 @@ function createRenderer(canvas) {
         if(kind==highlight){
           vec3 hue=kind==4?vec3(1.,.76,.08):kind==3?vec3(1.,.38,.08):kind==11?vec3(.32,1.,.78):vec3(.85,.94,1.);
           col=hue*(.95+.23*key)+col*.14;
-        }else col=mix(col,vec3(.028,.105,.092),.58);
+        }else col=mix(col,vec3(.085,.085,.115),.58);
       }
       pixel=vec4(col*visibility,visibility);
     }`);
@@ -1432,7 +1434,8 @@ function createRenderer(canvas) {
   const isPower=uniform("isPower");
   const mouseMode=uniform("mouseMode"),mousePrint=uniform("mousePrint");
   const orientation=uniform("landscape");
-  const colors={jade:[.16,.47,.38], orange:[.86,.35,.16], gold:[.82,.66,.42], aqua:[.12,.54,.58]};
+  // The hero phone uses anodised tangerine. Selected finishes take precedence.
+  const defaultTint=[.98,.32,.075];
   const aspect=uniform("aspect"),overscan=uniform("overscan");
   let phoneAspect=1;
   gl.uniform1f(aspect,1);
@@ -1485,7 +1488,7 @@ function createRenderer(canvas) {
   function render(yaw,pitch,roll,x,y,scale){
     const key=kind.value;
     const view={key,variant:key==="phone"||byId("details").hidden?"":preview.dataset.variant,yaw,pitch,roll,x,y,scale,points:positions.slice(),turns:angles.slice(),
-      tint:previewTint || colors[categories[key].color] || colors.jade};
+      tint:previewTint || defaultTint};
     if(change && activeKey && (activeKey!==key || transition?.owner!==change)){
       const direction=change.dir;
       const returning=displayed.find(item=>item.view.key===key);
@@ -1672,6 +1675,7 @@ const stage = document.querySelector(".stage");
 const camera = document.querySelector(".camera");
 const handset = document.querySelector(".handset");
 const waves = document.querySelector(".waves");
+const ribbons=byId("ribbons");
 const shadow = document.querySelector(".shadow");
 const parts = document.querySelectorAll(".part");
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -2530,9 +2534,15 @@ function revealSite(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const boot=byId('boot');
     if(boot){
+      boot.classList.add('ready');
+      boot.querySelector('small').textContent='Ready';
       boot.style.opacity=0;
-      boot.style.pointerEvents='none';
-      setTimeout(()=>{boot.remove();warmHome()},reduceMotion.matches?0:300);
+      // Warm the next device while the switch settles. Keep covered controls inert.
+      warmHome();
+      boot.addEventListener('transitionend',e=>{
+        if(e.target===boot&&e.propertyName==='opacity')boot.remove();
+      });
+      setTimeout(()=>boot.remove(),reduceMotion.matches?0:600);
     }
   }));
 }

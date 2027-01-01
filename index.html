@@ -4,23 +4,31 @@
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%2315261e%22/%3E%3Cpath%20d%3D%22M6%2013l5%2016%205-14%205%2014%205-16%22%20fill%3D%22none%22%20stroke%3D%22%23fffaf1%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2227%22%20r%3D%223%22%20fill%3D%22%2365daa2%22/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%23212127%22/%3E%3Cpath%20d%3D%22M6%2013l5%2016%205-14%205%2014%205-16%22%20fill%3D%22none%22%20stroke%3D%22%23fffaf1%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2227%22%20r%3D%223%22%20fill%3D%22%23ff5722%22/%3E%3C/svg%3E">
   <title>Wealthora | Compare resale and recycling prices in India</title>
   <style>
-    #boot{position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;background:#faf7ee;color:#142820;display:grid;place-content:center;text-align:center;font:900 clamp(42px,6vw,84px) Arial;letter-spacing:-.08em;transition:opacity .3s}
-    #boot:before,#boot:after{content:"";position:absolute;width:125vmax;height:80vmax;border-radius:50%;border:7vmax solid #78c6a9;box-shadow:0 0 0 1px #fff,0 0 0 13vmax #b7e4c8;z-index:-1;animation:sweep 1.35s cubic-bezier(.2,.8,.16,1) both}
+    #boot{position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;background:#fff9f3;color:#212127;display:grid;place-content:center;text-align:center;font:900 clamp(42px,6vw,84px) Arial;letter-spacing:-.08em;transition:opacity .3s}
+    #boot:before,#boot:after{content:"";position:absolute;width:125vmax;height:80vmax;border-radius:50%;border:7vmax solid #ff5722;box-shadow:0 0 0 1px #fff,0 0 0 13vmax #ffd5b9;z-index:-1;animation:sweep 1.35s cubic-bezier(.2,.8,.16,1) both}
     #boot:before{right:48%;bottom:78%;transform:rotate(-23deg)}
-    #boot:after{left:48%;top:78%;transform:rotate(-23deg);border-color:#237660}
-    #boot b{font-weight:900;animation:arrive .75s both}
-    #boot b span{color:#167053}
+    #boot:after{left:48%;top:78%;transform:rotate(-23deg);border-color:#7047ff}
+    #boot b{font-weight:900;animation:bootMark .75s both}
+    #boot b span{color:#ff5722}
     #boot small{font:600 14px Arial;letter-spacing:0;margin:16px 0}
-    #boot i{overflow:hidden;border-radius:9px;background:#dde9de;height:5px}
-    #boot i:before{content:"";display:block;height:100%;background:#17604b;animation:scan 1.4s ease-in-out infinite}
-    #boot button{font:600 16px Arial;border-radius:30px;background:#142820;color:white;padding:12px}
+    #boot i{overflow:hidden;border-radius:9px;background:#e4e3ef;height:5px}
+    #boot i:before{content:"";display:block;height:100%;background:#2455ff;animation:scan 1.4s ease-in-out infinite}
+    #bootSwitch{position:relative;justify-self:center;width:88px;height:46px;margin-bottom:16px;border-radius:30px;background:#212127;box-shadow:inset 0 2px 6px #0005,0 0 0 4px #21212710;transition:background-color .24s}
+    #bootSwitch:before{content:"";position:absolute;right:16px;top:19px;width:8px;height:8px;border-radius:50%;background:#ff7943;box-shadow:0 0 10px #ff5722;animation:standby 1s ease-in-out infinite alternate}
+    #bootSwitch svg{position:absolute;left:4px;top:4px;width:38px;height:38px;padding:8px;box-sizing:border-box;border-radius:50%;background:white;color:#212127;box-shadow:0 2px 6px #0003;transition:transform .28s cubic-bezier(.23,1.45,.46,1),color .2s}
+    #boot.ready #bootSwitch{background:#2455ff}
+    #boot.ready #bootSwitch svg{transform:translateX(42px);color:#2455ff}
+    #boot.ready i:before{animation:none}
+    @keyframes standby{to{opacity:.4}}
+    @media(prefers-reduced-motion:no-preference){#boot.ready{transition-delay:.24s}}
+    #boot button{font:600 16px Arial;border-radius:30px;background:#212127;color:white;padding:12px}
     @keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
     @keyframes sweep{from{scale:1.6;opacity:0}}
-    @keyframes arrive{from{opacity:0;transform:translateY(22px)}}
-    @media(prefers-reduced-motion:reduce){#boot,#boot:before,#boot:after,#boot b,#boot i:before{animation:none;transition:none}}
+    @keyframes bootMark{from{opacity:0;transform:translateY(22px)}}
+    @media(prefers-reduced-motion:reduce){#boot,#boot:before,#boot:after,#boot b,#boot i:before,#bootSwitch,#bootSwitch:before,#bootSwitch svg{animation:none;transition:none}}
   </style>
   <link id="theme" rel="stylesheet" href="style.css" media="print">
   <script src="boot.js" defer></script>
@@ -34,8 +42,30 @@
   <script defer src="script.js"></script>
 </head>
 <body>
+<!-- A single viewport overlay covers the stage, device and navigation. -->
+<svg id="signal" hidden width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <linearGradient id="pulseFill" x2="1" y2=".5" gradientUnits="objectBoundingBox">
+      <stop stop-color="var(--light)"/><stop offset=".48" stop-color="var(--mid)"/><stop offset="1" stop-color="var(--tone)"/>
+    </linearGradient>
+    <mask id="sweepMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+      <rect width="100%" height="100%" fill="white"/><circle id="clear" r="0" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#sweepMask)">
+    <circle id="front" r="0" fill="url(#pulseFill)" stroke="var(--light)" stroke-width="3"/>
+    <circle id="echo" r="0" fill="var(--tone)" fill-opacity=".46" stroke="#fff" stroke-opacity=".4"/>
+  </g>
+  <circle id="scan" r="0" fill="none" stroke="white" stroke-width="2" stroke-opacity=".58" stroke-dasharray="2 6 32 8"/>
+</svg>
 <div id="modelStatus" role="status" hidden><span></span><button type="button" hidden>Retry</button></div>
-<div id="boot" role="status" aria-label="Loading Wealthora"><b>wealthora<span>.</span></b><small>Loading device previews…</small><i></i></div>
+<div id="boot" role="status" aria-label="Loading Wealthora">
+  <div id="bootSwitch" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M12 2v10M6.4 5.7a9 9 0 1 0 11.2 0"/>
+    </svg>
+  </div>
+  <b>wealthora<span>.</span></b><small>Loading device previews…</small><i></i></div>
 <noscript><style>#boot{display:none}</style>Please enable JavaScript to check a device.</noscript>
 <!-- Shared arrow icon. The buttons also have visible text. -->
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -131,21 +161,13 @@
             <linearGradient id="band" x2=".25" y2="1"><stop stop-color="var(--light)"/><stop offset=".48" stop-color="var(--mid)"/><stop offset="1" stop-color="var(--light)"/></linearGradient>
             <linearGradient id="curl" x2=".4" y2="1"><stop stop-color="var(--mid)"/><stop offset=".6" stop-color="var(--tone)"/><stop offset="1" stop-color="var(--dark)"/></linearGradient>
           </defs>
-          <path fill="url(#band)" d="M1240-230C800 9 996 628 164 1000L1590 1010V-230Z"/>
-          <path fill="url(#curl)" d="M1530-160C1060 90 1250 690 500 980H1560Z"/>
-          <path fill="url(#band)" opacity=".67" d="M1590 186Q1230 390 1250 571T660 1040L1590 1080Z"/>
-          <path fill="url(#curl)" opacity=".45" d="M-135 740C370 1130 1210 453 1620 845L1590 1110H-135Z"/>
-          <path fill="none" stroke="#ffffff99" stroke-width="1.5" d="M1200 -240C760 0 956 620 124 996M1590 126Q1190 390 1210 571T620 1040"/>
-        </svg>
-        <svg id="signal" hidden width="100%" height="100%" aria-hidden="true">
-          <defs><mask id="sweepMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-            <rect width="100%" height="100%" fill="white"/><circle id="clear" r="0" fill="black"/>
-          </mask></defs>
-          <g mask="url(#sweepMask)">
-            <circle id="front" r="0" fill="var(--mid)" stroke="var(--light)" stroke-width="3"/>
-            <circle id="echo" r="0" fill="var(--tone)" fill-opacity=".62" stroke="#fff" stroke-opacity=".4"/>
+          <g id="ribbons">
+            <path fill="url(#band)" d="M1240-230C800 9 996 628 164 1000L1590 1010V-230Z"/>
+            <path fill="url(#curl)" d="M1530-160C1060 90 1250 690 500 980H1590Z"/>
+            <path fill="url(#band)" opacity=".67" d="M1590 186Q1230 390 1250 571T660 1040L1590 1080Z"/>
+            <path fill="url(#curl)" opacity=".45" d="M-135 740C370 1130 1210 453 1620 845L1590 1110H-135Z"/>
+            <path fill="none" stroke="#ffffff99" stroke-width="1.5" d="M1200 -240C760 0 956 620 124 996M1590 126Q1190 390 1210 571T620 1040"/>
           </g>
-          <circle id="scan" r="0" fill="none" stroke="white" stroke-width="2" stroke-opacity=".58" stroke-dasharray="2 6 32 8"/>
         </svg>
         <!-- Full-width scenes travel behind the model from right to left. -->
         <div class="scenes">
