@@ -1010,14 +1010,14 @@ function makeAtlas() {
   // independent of the lights shining on the front glass.
   p.save();
   tile(5);
-  p.fillStyle="#021415";
+  p.fillStyle="#171538";
   p.fillRect(0,0,512,1024);
   p.beginPath();
   p.rect(0,0,512,1024);
   p.clip();
   for(let i=0;i<900;i++) {
     const t=i/900;
-    p.strokeStyle="hsl("+(153+t*28)+" 76% "+(10+68*Math.pow(Math.sin(t*Math.PI*2),8))+"%)";
+    p.strokeStyle="hsl("+(226+t*34)+" 76% "+(10+68*Math.pow(Math.sin(t*Math.PI*2),8))+"%)";
     p.lineWidth=1.6;
     p.beginPath();
     p.moveTo(-20,420+800*t);
@@ -1371,7 +1371,7 @@ function createRenderer(canvas) {
         if(kind==highlight){
           vec3 hue=kind==4?vec3(1.,.76,.08):kind==3?vec3(1.,.38,.08):kind==11?vec3(.32,1.,.78):vec3(.85,.94,1.);
           col=hue*(.95+.23*key)+col*.14;
-        }else col=mix(col,vec3(.028,.105,.092),.58);
+        }else col=mix(col,vec3(.085,.085,.115),.58);
       }
       pixel=vec4(col*visibility,visibility);
     }`);
