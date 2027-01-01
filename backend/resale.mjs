@@ -45,6 +45,14 @@ const models=[
   ['earbuds','Oppo','Enco Air5 Pro',/^oppo enco air5 pro$/i],
   ['phone','Apple','iPhone 15',/^apple iphone 15 128gb(?: blue| black| pink| yellow| green)?$/i]
 ];
+function matchOther(types,title,low,url){
+  if(/\band\b|[&+]|\b(?:parts|only|damaged|lot|as is|untested)\b/i.test(title))return;
+  const choices=types.map(t=>otherListing(t,title,low,url)).filter(Boolean);
+  if(choices.length===1)return choices[0];
+}
+function guideRow([kind,brand,model],low,url){
+  return {kind,brand,model,type:'ask',label:brand+' '+model+(kind==='phone'?' 128 GB':''),low,high:low,unit:'unit',url};
+}
 export function liveListings(html,category,types=[]){
   const section=html.split(/<h2[^>]*>Live now<\/h2>/i)[1]?.split('</section>')[0]||'';
   const rows=[];
@@ -52,24 +60,28 @@ export function liveListings(html,category,types=[]){
     const [,path,title]=card[1].match(/href="(\/market\/items\/\d+)">([^<]+)<\/a>/)||[];
     const low=Number(card[1].match(/class="pg-row__price">₹([\d,]+)</)?.[1].replaceAll(',',''));
     if(!title||!(low>0))continue;
+    const url='https://techenclave.com'+path;
     if(category==='other'){
-      if(/\band\b|[&+]|\b(?:parts|only|damaged|lot|as is|untested)\b/i.test(title))continue;
-      const choices=types.map(t=>otherListing(t,title,low,'https://techenclave.com'+path)).filter(Boolean);
-      if(choices.length===1)rows.push(choices[0]);
+      const other=matchOther(types,title,low,url);
+      if(other)rows.push(other);
       continue;
     }
     let item=exactAccessory(title,low);
     const found=models.find(([kind,,,rule])=>kind===category&&rule.test(title));
     if(found)item={kind:found[0],brand:found[1],model:found[2]};
     if(item?.kind!==category)continue;
-    rows.push({...item,type:'ask',label:item.brand+' '+item.model+(category==='phone'?' 128 GB':''),low,high:low,unit:'unit',url:'https://techenclave.com'+path});
+    rows.push(guideRow([item.kind,item.brand,item.model],low,url));
   }
   return rows;
 }
 export const resaleFeeds=guides.map(([category,path,types])=>({
-  source:'TechEnclave',url:'https://techenclave.com/market/price-guide/'+path,tech:types?.[0],parse:html=>liveListings(html,category,types)
+  source:'TechEnclave',category,types,url:'https://techenclave.com/market/price-guide/'+path,tech:types?.[0],parse:html=>liveListings(html,category,types)
 }));
 const spareUrl='https://www.sparexo.com/shop/anker-series-3-power-bank-20000-mah';
+function spareRow(low,validUntil){
+  return {kind:'power',brand:'Anker',model:'PowerCore 20000',type:'openbox',url:spareUrl,
+    label:'Anker PowerCore Series 3 20000 mAh Power Bank',low,high:low,unit:'unit',validUntil};
+}
 resaleFeeds.push({source:'Sparexo',url:spareUrl,parse(html){
   for(const [,block] of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)){
     let product;
@@ -78,8 +90,24 @@ resaleFeeds.push({source:'Sparexo',url:spareUrl,parse(html){
     const offer=product.offers,low=Number(offer?.price);
     if(offer?.url!==spareUrl||offer.priceCurrency!=='INR'||offer.availability!=='https://schema.org/InStock'||
       !(low>0)||!(Date.parse(offer.priceValidUntil+'T23:59:59+05:30')>=Date.now()))continue;
-    return [{kind:'power',brand:'Anker',model:'PowerCore 20000',type:'openbox',url:spareUrl,label:product.name,
-      low,high:low,unit:'unit',validUntil:offer.priceValidUntil}];
+    return [spareRow(low,offer.priceValidUntil)];
   }
   return [];
 }});
+
+// Rebuild rows from public identifiers. Never spread workflow input into the index.
+export function resaleRow(feed,[id,price,detail]){
+  if(!Number.isSafeInteger(price)||price<=0||price>=1000000)return;
+  if(feed.source==='Sparexo'){
+    if(id!=='PowerCore 20000'||typeof detail!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(detail))return;
+    const date=new Date(detail);
+    if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==detail||Date.parse(detail+'T23:59:59+05:30')<Date.now())return;
+    return spareRow(price,detail);
+  }
+  if(typeof id!=='string'||!/^\d{1,12}$/.test(id)||typeof detail!=='string'||detail.length>160||
+    /[@<>\x00-\x1f]|(?:\d[ .()-]*){9}|https?:/i.test(detail))return;
+  const url='https://techenclave.com/market/items/'+id;
+  if(feed.category==='other')return matchOther(feed.types,detail,price,url);
+  const model=[...targets,...models].find(([kind,,name])=>kind===feed.category&&name===detail);
+  if(model)return guideRow(model,price,url);
+}

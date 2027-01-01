@@ -4,13 +4,21 @@ on:
     - cron: '17 2,14 * * *'
   workflow_dispatch:
     inputs:
+      resale:
+        description: Public resale prices from the scheduled collector
+        type: string
+        required: false
+      dry_run:
+        description: Verify without writing to Supabase
+        type: boolean
+        default: false
       recovery:
         description: Limit this run to recovery sources
         type: boolean
         default: false
 permissions:
   contents: read
-concurrency: public-prices
+concurrency: ${{ inputs.resale && 'resale-prices' || 'public-prices' }}
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -23,7 +31,12 @@ jobs:
         with:
           node-version: 24
       - run: ONNXRUNTIME_NODE_INSTALL=skip npm ci
-      - run: node backend/refresh.mjs --force ${{ inputs.recovery && '--recovery' || '' }}
+      - if: inputs.resale != ''
+        env:
+          RESALE_BATCH: ${{ inputs.resale }}
+        run: node backend/index-resale.mjs
+      - if: inputs.resale == ''
+        run: node backend/refresh.mjs --force ${{ inputs.recovery && '--recovery' || '' }}
       - run: node backend/export-market.mjs
       - uses: actions/upload-artifact@v4
         with:
@@ -44,7 +57,10 @@ jobs:
         with:
           name: market
           path: backend
-      - env:
+      - if: github.ref != 'refs/heads/main' || inputs.dry_run
+        run: node backend/publish.mjs --dry-run
+      - if: github.ref == 'refs/heads/main' && !inputs.dry_run
+        env:
           MARKET_URL: ${{ vars.MARKET_URL }}
           MARKET_KEY: ${{ vars.MARKET_KEY }}
           MARKET_WRITE_TOKEN: ${{ secrets.MARKET_WRITE_TOKEN }}
