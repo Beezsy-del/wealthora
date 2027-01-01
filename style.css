@@ -1330,3 +1330,24 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
 
 #motionChoice{margin:6px 0 10px;min-height:44px;color:var(--dark)}
 @media(max-width:430px){#planSwitch button{font-size:13px}}
+
+/* Doorstep planner */
+#pinForm{gap:6px;margin:20px 0 10px}
+#pinForm div,#doorDays,#doorHours{display:flex;gap:6px}
+#pinForm input{flex:1;margin:0;letter-spacing:.09em}
+#pinForm button{margin:0;white-space:nowrap}
+#doorstep #pinResult{font-size:14px;color:var(--accent);font-weight:600}
+#doorDays,#doorHours{margin:12px 0}
+#doorDays button,#doorHours button{flex:1;min-width:0;justify-content:center;white-space:pre-line;line-height:1.4;font-size:14px;padding:12px 2px;border-radius:15px;background:#f0efe9;min-height:46px}
+#doorTimes button[aria-pressed=true]{background:var(--accent);color:white}
+#doorstep #saveWindow{width:100%;justify-content:center;margin-top:6px}
+#doorSaved{padding:1px 18px 16px;background:#f0efe9;border-radius:20px}
+#doorstep :is(#editWindow,a){text-decoration:underline;text-underline-offset:3px;color:var(--accent);font-size:14px}
+#editWindow{padding:12px}
+@media(max-width:470px){#doorDays button,#doorHours button{font-size:12px}#doorstep #pinForm button{font-size:14px;padding:10px}}
+@media(prefers-reduced-motion:no-preference){
+ #doorTimes,#doorSaved{animation:appear .32s ease-out}
+ #doorTimes button{transition:background .2s,color .2s,transform .2s}
+ #doorTimes button:active{transform:scale(.96)}
+}
+#doorstep:has([aria-invalid=true]) #pinResult{color:#a53519}

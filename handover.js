@@ -166,6 +166,7 @@ function preparePlan(input,route){
   byId('prepList').hidden=risk;
   byId('planSwitch').hidden=risk;
   byId('pickup').hidden=true;
+  resetPickup();
   byId('doorstep').hidden=true;
   byId('doorTab').onclick=null;
   byId('doorLink').removeAttribute('href');
@@ -209,15 +210,7 @@ function preparePlan(input,route){
   const door=byId('doorTab'),doorLink=byId('doorLink');
   const phoneService=phone&&!boardMode&&route!=='review';
   const provider=phoneService?'Cashify':'Zolopik';
-  const doorTitle=phoneService?(sell?'Phone resale':'Phone recycling'):'E-waste pickup';
-  byId('doorProvider').textContent=doorTitle+' · '+provider;
-  byId('doorInfo').textContent=phoneService?(sell?
-    'Choose your phone and a pickup slot. Confirm the final price after inspection.':
-    'Check whether your phone qualifies for collection and confirm the recycling terms.'):
-    privateSale?'This is a recycling option. For private resale, use Find a buyer. Check whether a single item qualifies for pickup.':
-    boardMode?'Ask whether they accept a single intact device for recovery. Confirm the net payment before collection.':
-    'Confirm they accept this item on its own and ask what you will receive after collection.';
-  doorLink.textContent='Check pickup with '+provider+' ↗';
+  doorLink.textContent='Check '+provider+(phoneService&&sell?' resale':' recycling')+' ↗';
   doorLink.href=phoneService?'https://www.cashify.in/'+(sell?'sell-old-mobile-phone-in-bangalore':'recycle-old-mobile-phone'):
     'https://zolopik.com/services/sell-e-waste-online/';
   let doorstep=false;
@@ -231,7 +224,7 @@ function preparePlan(input,route){
     byId('pickup').hidden=!pickup;
     byId('prepList').hidden=pickup||home;
     if(!pickup)mapPermission(false);
-    byId('visitTitle').textContent=home?provider+' · Doorstep':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
+    byId('visitTitle').textContent=home?'My doorstep plan':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
   }
   door.onclick=()=>changeView(false,true);
   guide.onclick=()=>changeView(false);
@@ -284,7 +277,7 @@ function preparePlan(input,route){
     byId('boardPlan').hidden=hold.checked||!boardMode;
     if(hold.checked)changeView(false);
     page.classList.toggle('complete',complete);
-    byId('visitTitle').textContent=doorstep?provider+' · Doorstep':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
+    byId('visitTitle').textContent=doorstep?'My doorstep plan':privateSale?'Your resale plan':boardMode?'Your recovery plan':branches[selected].name;
     byId('visitDetail').textContent='Private text file · Delete on shared computers';
     showTask(current);
   };
@@ -376,10 +369,11 @@ function preparePlan(input,route){
   byId('savePlan').onclick=()=>{
     if(hold.checked)return;
     const b=branches[selected];
-    const locationLines=doorstep?['Doorstep collection',byId('doorProvider').textContent,byId('doorInfo').textContent,doorLink.href]:privateSale?['Buyer enquiry',byId('buyerDraft').textContent]:
+    const locationLines=doorstep?['Doorstep collection',pickupSummary(),doorLink.textContent,doorLink.href]:privateSale?['Buyer enquiry',byId('buyerDraft').textContent]:
       [...(boardMode?['Recycling drop-off only. Confirm recovery payment separately.',byId('scrapEnquiry').textContent]:[]),b.name,b.address,b.phone,directions(b),b.source,...(sell?[]:['Scrap enquiries: https://zolopik.com/services/sell-e-waste-online/'])];
+    if(!doorstep&&!byId('doorSaved').hidden)locationLines.push('','Doorstep reminder · No pickup booked',pickupSummary());
     const lines=['Wealthora',destinations[route][1],title,input.condition,byId('planEstimate').textContent,...(boardMode?[byId('boardPlan').querySelector('h3').textContent,byId('boardPlan').querySelector('p').textContent]:[]),'',...steps.map(([label,hint],i)=>
-      (tasks.children[i].firstChild.checked?'[x] ':'[ ] ')+label+' — '+hint),'',...locationLines,doorstep?'Confirm eligibility and fees on the provider’s website. No appointment has been made.':'Call first to confirm acceptance. No appointment has been made.'];
+      (tasks.children[i].firstChild.checked?'[x] ':'[ ] ')+label+' — '+hint),'',...locationLines,doorstep?'Personal reminder only. No pickup has been booked.':'Call first to confirm acceptance. No appointment has been made.'];
     const link=document.createElement('a');
     link.download='Wealthora-plan.txt';
     link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
