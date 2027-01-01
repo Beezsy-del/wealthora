@@ -1,0 +1,11 @@
+wealthora.sqlite*
+.env*
+.venv/
+node_modules/
+*.zip
+imports/
+models/all-MiniLM-L6-v2/
+.vercel/
+dist/
+.DS_Store
+*.log

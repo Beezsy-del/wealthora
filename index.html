@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%2315261e%22/%3E%3Cpath%20d%3D%22M6%2013l5%2016%205-14%205%2014%205-16%22%20fill%3D%22none%22%20stroke%3D%22%23fffaf1%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2227%22%20r%3D%223%22%20fill%3D%22%2365daa2%22/%3E%3C/svg%3E">
+  <title>Wealthora | Compare resale and recycling prices in India</title>
+  <style>
+    #boot{position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;background:#faf7ee;color:#142820;display:grid;place-content:center;text-align:center;font:900 clamp(42px,6vw,84px) Arial;letter-spacing:-.08em;transition:opacity .3s}
+    #boot:before,#boot:after{content:"";position:absolute;width:125vmax;height:80vmax;border-radius:50%;border:7vmax solid #78c6a9;box-shadow:0 0 0 1px #fff,0 0 0 13vmax #b7e4c8;z-index:-1;animation:sweep 1.35s cubic-bezier(.2,.8,.16,1) both}
+    #boot:before{right:48%;bottom:78%;transform:rotate(-23deg)}
+    #boot:after{left:48%;top:78%;transform:rotate(-23deg);border-color:#237660}
+    #boot b{font-weight:900;animation:arrive .75s both}
+    #boot b span{color:#167053}
+    #boot small{font:600 14px Arial;letter-spacing:0;margin:16px 0}
+    #boot i{overflow:hidden;border-radius:9px;background:#dde9de;height:5px}
+    #boot i:before{content:"";display:block;height:100%;background:#17604b;animation:scan 1.4s ease-in-out infinite}
+    #boot button{font:600 16px Arial;border-radius:30px;background:#142820;color:white;padding:12px}
+    @keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+    @keyframes sweep{from{scale:1.6;opacity:0}}
+    @keyframes arrive{from{opacity:0;transform:translateY(22px)}}
+    @media(prefers-reduced-motion:reduce){#boot,#boot:before,#boot:after,#boot b,#boot i:before{animation:none;transition:none}}
+  </style>
+  <link id="theme" rel="stylesheet" href="style.css" media="print">
+  <script src="boot.js" defer></script>
+  <script defer src="pricing.js"></script>
+  <script defer src="sculpts.js"></script>
+  <script defer src="gear.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="logos.js"></script>
+  <script defer src="handover.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+<div id="boot" role="status" aria-label="Loading Wealthora"><b>wealthora<span>.</span></b><small>Loading device previews…</small><i></i></div>
+<noscript><style>#boot{display:none}</style>Please enable JavaScript to check a device.</noscript>
+<!-- Shared arrow icon. The buttons also have visible text. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header class="wrap">
+  <a href="#home" class="logo" aria-label="Wealthora home">wealthora<span>.</span></a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a id="navMaterials" href="#details">Parts &amp; metals</a><button id="openRates">Price guide</button><a href="#faq">FAQs</a>
+    <span class="marketCity"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>Bengaluru</span>
+  </nav>
+  <div id="progress" hidden aria-label="Your progress" role="group">
+    <span>1</span><small> of 3</small>
+    <ol><li>Device</li><li>Compare</li><li>Handover</li></ol>
+  </div>
+</header>
+<dialog id="inspector" aria-labelledby="inspectName">
+  <div class="guideHead"><h2 id="inspectName"></h2><button id="closeInspection" aria-label="Close preview">×</button></div>
+  <div class="viewControls">
+    <span>Drag or use arrow keys to turn</span>
+    <button id="zoomOut" aria-label="Zoom out">−</button>
+    <button id="resetView">Reset</button>
+    <button id="zoomIn" aria-label="Zoom in">+</button>
+  </div>
+</dialog>
+<dialog id="rates" aria-labelledby="guideTitle">
+  <div class="guideHead"><h2 id="guideTitle">India price guide</h2><button aria-label="Close price guide" id="closeRates">×</button></div>
+  <p>Public prices in rupees. Follow a source for its location and terms. A buyback maximum or asking price can differ from the final sale.</p>
+  <form autocomplete="off" id="marketSearch"><input id="rateQuery" spellcheck="false" type="search" maxlength="90" aria-label="Search all prices" placeholder="Local search · no personal data"><button>Search</button></form>
+  <label>Browse by category<select id="rateFilter"></select></label>
+  <div id="rateList" aria-live="polite"></div>
+</dialog>
+<dialog id="materialsPanel" aria-labelledby="materialsTitle">
+  <div class="guideHead"><h2 id="materialsTitle">Parts &amp; metals</h2><button id="closeMaterials" aria-label="Close parts and metals">×</button></div>
+  <div class="recoveryIntro">
+    <svg viewBox="0 0 190 144" aria-hidden="true">
+      <defs>
+        <linearGradient id="boardGreen" x2="1" y2="1"><stop stop-color="#27806b"/><stop offset="1" stop-color="#0c372e"/></linearGradient>
+        <linearGradient id="contacts"><stop stop-color="#d9963b"/><stop offset=".55" stop-color="#ffdf84"/><stop offset="1" stop-color="#ce883a"/></linearGradient>
+        <pattern id="boardFeet" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="5" height="8" fill="url(#contacts)"/></pattern>
+      </defs>
+      <g transform="translate(12 25) rotate(-11 85 52)">
+        <rect y="4" width="164" height="106" rx="9" fill="#122a21"/>
+        <rect width="164" height="106" rx="9" fill="url(#boardGreen)" stroke="#429380"/>
+        <g stroke="#cc9656" fill="none" stroke-width="1.5"><path d="M68 32H41L25 16H14M70 38H37L20 21M75 45H26L14 57M77 51H32L12 72M77 57H36L20 75V96M92 43H120L147 16M103 49H139L151 37M98 55H144L151 62M105 61H138L148 71V91M72 66V93M80 66V94M88 66V93M96 66V94M104 66L125 87V98"/></g>
+        <g fill="#ffda87"><circle cx="14" cy="16" r="4"/><circle cx="150" cy="15" r="4"/><circle cx="14" cy="57" r="3"/><circle cx="151" cy="37" r="3"/><circle cx="151" cy="62" r="3"/></g>
+        <rect x="17" y="90" width="134" height="16" fill="url(#boardFeet)"/>
+        <rect x="54" y="21" width="60" height="53" fill="url(#boardFeet)"/>
+        <rect x="58" y="23" width="52" height="48" rx="4" fill="#131f20" stroke="#81908c"/>
+        <text x="83" y="53" fill="#c3d9ca" font-family="Arial" font-size="21" text-anchor="middle" font-weight="bold">w.</text>
+      </g>
+    </svg>
+    <div><h3 id="insideName"></h3><p id="insideText"></p></div>
+  </div>
+  <div id="recoveryTabs" role="group" aria-label="Choose price basis">
+    <button data-basis="unit">Whole items</button><button data-basis="board">Loose boards</button><button data-basis="metal">Metals</button>
+  </div>
+  <div id="recoveryCalc">
+    <p id="basisHelp"></p>
+    <div class="lotFields">
+      <label><span id="gradeLabel">Grade</span><select id="lotGrade"></select></label>
+      <label><span id="lotLabel">Quantity</span><input type="number" id="lotSize" min="1" step="1" max="1000000"></label>
+    </div>
+    <div id="lotEstimate" aria-live="polite"><span id="lotFormula"></span><strong id="lotTotal"></strong></div>
+    <a id="lotSource" target="_blank" rel="noopener noreferrer"></a>
+    <p id="lotLimit"></p>
+  </div>
+  <details><summary>Where does the value come from?</summary>
+    <p>Repairers may reuse working parts. Recyclers sort boards by grade and process them in batches. Copper tracks carry signals. Some connectors have thin gold plating. Silicon in a transistor isn’t a precious metal.</p>
+    <p>Metal prices apply to specific grades. Processing costs and the amount recovered affect what a buyer will pay. Keep devices intact.</p>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9049023/" target="_blank" rel="noopener noreferrer">Research on gold recovery ↗</a>
+  </details>
+</dialog>
+<main>
+  <div id="home">
+    <div class="story">
+      <div class="part-controls" hidden>
+        <div role="group" aria-label="Browse phone parts">
+          <button id="previousPart" aria-label="Previous part"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <span id="partCount" aria-live="polite"></span>
+          <button id="nextPart" aria-label="Next part"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <!-- The stage stays in sight while the chapters scroll past. -->
+      <div class="stage" aria-hidden="true">
+        <svg class="waves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="band" x2=".25" y2="1"><stop stop-color="var(--light)"/><stop offset=".48" stop-color="var(--mid)"/><stop offset="1" stop-color="var(--light)"/></linearGradient>
+            <linearGradient id="curl" x2=".4" y2="1"><stop stop-color="var(--mid)"/><stop offset=".6" stop-color="var(--tone)"/><stop offset="1" stop-color="var(--dark)"/></linearGradient>
+          </defs>
+          <path fill="url(#band)" d="M1240-230C800 9 996 628 164 1000L1590 1010V-230Z"/>
+          <path fill="url(#curl)" d="M1530-160C1060 90 1250 690 500 980H1560Z"/>
+          <path fill="url(#band)" opacity=".67" d="M1590 186Q1230 390 1250 571T660 1040L1590 1080Z"/>
+          <path fill="url(#curl)" opacity=".45" d="M-135 740C370 1130 1210 453 1620 845L1590 1110H-135Z"/>
+          <path fill="none" stroke="#ffffff99" stroke-width="1.5" d="M1200 -240C760 0 956 620 124 996M1590 126Q1190 390 1210 571T620 1040"/>
+        </svg>
+        <svg id="signal" hidden width="100%" height="100%" aria-hidden="true">
+          <defs><mask id="sweepMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect width="100%" height="100%" fill="white"/><circle id="clear" r="0" fill="black"/>
+          </mask></defs>
+          <g mask="url(#sweepMask)">
+            <circle id="front" r="0" fill="var(--mid)" stroke="var(--light)" stroke-width="3"/>
+            <circle id="echo" r="0" fill="var(--tone)" fill-opacity=".62" stroke="#fff" stroke-opacity=".4"/>
+          </g>
+          <circle id="scan" r="0" fill="none" stroke="white" stroke-width="2" stroke-opacity=".58" stroke-dasharray="2 6 32 8"/>
+        </svg>
+        <!-- Full-width scenes travel behind the model from right to left. -->
+        <div class="scenes">
+          <div class="scene glass-scene"><i></i><i></i></div>
+          <div class="scene copper-scene">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="wire" x2=".25" y2="1">
+                  <stop stop-color="#61230c"/><stop offset=".22" stop-color="#b75a29"/>
+                  <stop offset=".39" stop-color="#f99550"/><stop offset=".47" stop-color="#ffddb0"/>
+                  <stop offset=".53" stop-color="#d97840"/><stop offset=".84" stop-color="#8a320c"/><stop offset="1" stop-color="#ec9149"/>
+                </linearGradient>
+                <path id="strand" d="M-80 965C500 685 944 970 925 390S1386 -35 1590 0"/>
+              </defs>
+              <g stroke="url(#wire)" fill="none" stroke-width="18">
+                <use href="#strand"/><use href="#strand" x="16" y="14"/><use href="#strand" x="32" y="28"/>
+                <use href="#strand" x="48" y="42"/><use href="#strand" x="64" y="56"/><use href="#strand" x="80" y="70"/>
+              </g>
+            </svg>
+            <i></i>
+          </div>
+          <div class="scene graphite-scene"><i></i><i></i></div>
+          <div class="scene board-scene">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="track"><stop stop-color="#b78838"/><stop offset=".48" stop-color="#ffdc87"/><stop offset="1" stop-color="#9b7031"/></linearGradient>
+                <g id="trace" fill="none" stroke="url(#track)" stroke-width="5">
+                  <path d="M40 990V860L170 730H574L844 460V194L1160-122"/>
+                  <circle cx="574" cy="730" r="9" stroke="#c49442" fill="#faffdc"/>
+                </g>
+              </defs>
+              <use href="#trace"/><use href="#trace" x="22" y="26"/><use href="#trace" x="44" y="52"/>
+              <use href="#trace" x="66" y="78"/><use href="#trace" x="88" y="104"/><use href="#trace" x="110" y="130"/>
+            </svg>
+          </div>
+          <div class="scene display-scene"><i></i><i></i></div>
+        </div>
+        <div class="shadow"></div><div id="gear"></div>
+        <!-- Each solid has two faces. JavaScript builds its rounded side walls. -->
+        <div class="camera">
+          <canvas id="modelCanvas" width="1024" height="1024" hidden></canvas>
+          <div class="handset">
+            <div class="solid chassis" data-size="300 600 34 48">
+              <div class="face tray"><div class="shield"></div><i></i><i></i><i></i><i></i></div>
+              <div class="face reverse screen">
+                <div class="wallpaper"><b>09:41</b><span>wealthora.</span></div>
+              </div>
+            </div>
+            <div class="solid board" data-size="264 546 7 29">
+              <div class="face pcb">
+                <div class="processor">W<span>1</span></div>
+                <div class="memory"></div><div class="memory second"></div>
+                <div class="sensor"></div><div class="sensor lower"></div>
+                <div class="connector"></div>
+                <div class="socket"></div>
+              </div>
+              <div class="face reverse pcb"></div>
+            </div>
+            <div class="solid battery" data-size="218 322 10 14">
+              <div class="face cell"><div class="barcode"></div><i class="code"></i>
+                <strong>Li-ion</strong>
+                <svg viewBox="0 0 48 60"><path fill="currentColor" d="M28 0 4 35h16l-3 25 27-37H27Z"/></svg>
+                <span>Rechargeable<br>lithium-ion battery</span>
+              </div>
+              <div class="face reverse cell"></div>
+            </div>
+            <div class="solid coil" data-size="224 224 4 112">
+              <div class="face winding"><i></i></div><div class="face reverse winding"></div>
+            </div>
+            <div class="solid cover" data-size="298 598 5 47">
+              <div class="face enamel"><div class="reflection"></div>
+                <svg class="stamp" viewBox="-90 -90 180 180">
+                  <path id="loop" d="M-49-34L-29-69Q-19-86-4-86Q11-86 21-69L30-53L43-60L34-25L-1-34L10-41L-4-65L-29-22Z"/>
+                  <use href="#loop" transform="rotate(120)"/><use href="#loop" transform="rotate(240)"/>
+                </svg>
+              </div>
+              <div class="face reverse liner"></div>
+              <div class="solid island" data-size="176 178 11 40">
+                <div class="face enamel"><i class="flash"></i><i class="depth"></i></div>
+                <div class="face reverse liner"></div>
+                <div class="solid lens" data-size="72 72 9 36"></div>
+                <div class="solid lens" data-size="72 72 9 36"></div>
+                <div class="solid lens" data-size="72 72 9 36"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Loose components sit at different depths around the phone. -->
+        <svg class="part sim" viewBox="0 0 90 108">
+          <defs><linearGradient id="metal"><stop stop-color="#be7a19"/><stop offset=".45" stop-color="#fff3ab"/><stop offset="1" stop-color="#ce8425"/></linearGradient></defs>
+          <path d="M4 5H60L85 30V103H4Z" fill="#171b18" stroke="#444" stroke-width="4"/>
+          <rect x="11" y="30" width="66" height="66" rx="13" fill="url(#metal)"/>
+          <path d="M11 51h18l7-7V30m41 21H57l-7-7V30M11 74h18l7 6v16m41-22H57l-7 6v16M29 51v23m28-23v23" stroke="#754618" stroke-width="2" fill="none"/>
+        </svg>
+        <svg class="part chip" viewBox="0 0 120 120">
+          <rect x="8" y="8" width="104" height="104" fill="none" stroke="url(#metal)" stroke-width="16" stroke-dasharray="4 5"/>
+          <rect x="10" y="10" width="100" height="100" rx="6" fill="#0d1915"/>
+          <rect x="16" y="14" width="90" height="90" rx="5" fill="#303533"/>
+          <rect x="28" y="26" width="66" height="66" rx="4" fill="url(#steel)"/>
+          <rect x="34" y="32" width="54" height="54" fill="#141819"/>
+          <path d="M39 76l36-39M48 80l33-36" stroke="#545861" stroke-width="4"/>
+        </svg>
+        <svg class="part spare" viewBox="-44 -44 88 88">          <defs>
+            <linearGradient id="steel" x2=".8" y2="1">
+              <stop stop-color="white"/><stop offset=".28" stop-color="#343c37"/><stop offset=".5" stop-color="#cddcd7"/><stop offset=".74" stop-color="#1c221e"/><stop offset="1" stop-color="#afc3bd"/>
+            </linearGradient>
+            <radialGradient id="glass"><stop stop-color="#1c2936"/><stop offset=".45" stop-color="#030608"/><stop offset=".75" stop-color="#283037"/><stop offset="1" stop-color="#090d10"/></radialGradient>
+            <g id="lens">
+              <circle cx="3" cy="4" r="37" fill="#112018" opacity=".7"/>
+              <circle r="37" fill="url(#steel)"/><circle r="34" fill="#0d1013" stroke="#313730"/>
+              <circle r="28" fill="url(#glass)" stroke="#040608" stroke-width="3"/>
+              <circle r="16" fill="#050913" stroke="#474c54"/><circle r="10" fill="url(#glass)"/>
+              <ellipse cx="-5" cy="-6" rx="6" ry="3" fill="#7da4f9" opacity=".5" transform="rotate(-35)"/>
+              <circle cx="4" cy="5" r="3" fill="#7365b5" opacity=".65"/>
+              <path d="M-23-13Q-12-30 8-25" stroke="white" opacity=".32" stroke-width="2" fill="none"/>
+            </g>
+          </defs><use href="#lens"/></svg>
+      </div>
+      <section class="wrap hero chapter">
+        <div class="copy">
+          <h1 tabindex="-1" aria-live="polite"><span class="line"><span class="lift" id="question">What’s your</span></span> <span class="line"><span class="lift" id="objectName"><b id="subject">phone worth</b>?</span></span></h1>
+          <p id="intro"></p>
+          <div id="picker" role="group" aria-label="Choose your device"></div>
+          <div class="heroActions" id="heroActions"><a id="compareAction" class="button" href="#details">Compare values <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a id="heroMaterials" href="#details"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> Explore parts</a></div>
+        </div>
+        <a class="down" href="#how" aria-label="How it works"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </section>
+      <section class="wrap chapter" id="how">
+        <div class="copy"><h2 tabindex="-1">How it works<span>.</span></h2>
+          <ol><li>Choose your model, age and condition.</li><li>Compare resale, recycling and parts estimates.</li><li>Pick a route and get your handover checklist.</li></ol>
+          <div class="heroActions"><a class="button" href="#details">Compare values <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a id="tourLink" href="#cover">See inside ↓</a></div>
+        </div>
+      </section>
+      <!-- The captions follow the order in which the parts separate. -->
+      <section class="wrap chapter inside" id="cover">
+        <div class="copy">
+          <div class="tourLabel">Resale check</div>
+          <h2 tabindex="-1">Check the lens<span>.</span></h2>
+          <p>Take a photo and check the focus. A cracked cover and a faulty camera can affect a buyer’s offer differently.</p>
+          <a class="tourStart" href="#details">Compare values ↗</a>
+        </div>
+      </section>
+      <section class="wrap chapter inside" id="coil">
+        <div class="copy">
+          <div class="tourLabel">Repair or recover</div>
+          <h2 tabindex="-1">Check charging<span>.</span></h2>
+          <p>If wireless charging fails, tell the buyer. A repairer may replace the coil. A recycler can recover its copper.</p>
+          <a class="tourStart" href="#details">Compare values ↗</a>
+        </div>
+      </section>
+      <section class="wrap chapter inside" id="battery">
+        <div class="copy">
+          <div class="tourLabel">Safe handover</div>
+          <h2 tabindex="-1">Check the battery<span>.</span></h2>
+          <p>If the battery is swollen, hot or leaking, stop using and charging the phone. Ask the manufacturer for help before moving it.</p>
+          <a class="tourStart" href="#details">Compare values ↗</a>
+        </div>
+      </section>
+      <section class="wrap chapter inside" id="circuit">
+        <div class="copy">
+          <div class="tourLabel">Material recovery</div>
+          <h2 tabindex="-1">Find the metals<span>.</span></h2>
+          <p>Some contacts have thin gold plating. Copper carries signals between chips. A recycler prices the board by grade and deducts processing costs.</p>
+          <a class="tourStart" href="#details">Explore parts ↗</a>
+        </div>
+      </section>
+      <section class="wrap chapter inside" id="display">
+        <div class="copy">
+          <div class="tourLabel">Resale check</div>
+          <h2 tabindex="-1">Check the screen<span>.</span></h2>
+          <p>Look for cracks, dark spots and areas that ignore touch. Include these faults when you compare prices.</p>
+          <a class="tourStart" href="#details">Compare values ↗</a>
+        </div>
+      </section>
+      <section class="wrap chapter inside" id="breakdown">
+        <div class="copy">
+          <div class="tourLabel">Your decision</div>
+          <h2 tabindex="-1">Whole or in parts?</h2>
+          <p>A working phone may sell for more intact. If yours has failed, compare the board payout after fees with a whole-phone scrap quote.</p>
+          <a class="tourStart" href="#details">Compare values ↗</a>
+        </div>
+      </section>
+      <section class="wrap chapter" id="assembly" hidden>
+        <div class="copy">
+          <h2 tabindex="-1"><b id="assemblyName"></b><span>.</span></h2>
+          <p id="assemblyText"></p>
+          <a class="button" href="#details">Compare values <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </section>
+      <section class="wrap chapter" id="compare">
+        <div class="copy"><h2 tabindex="-1">Ready to<br>compare<span>?</span></h2>
+          <p id="recover">Working phones can get a second life. Older or damaged phones can still provide useful materials like copper and gold.</p>
+          <a class="button" href="#details">Compare values <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </section>
+    </div>
+    <section id="faq" class="wrap split">
+      <h2 tabindex="-1">FAQs</h2>
+      <div>
+        <details><summary>Are these real offers?</summary>We use Indian buyback limits, asking prices and recycler rates when available. Some categories use sample estimates. Other tech shows only the estimates we can support with market data. Real offers depend on inspection, local buyers and processing costs. Some recyclers pay nothing.</details>
+        <details><summary>Can I sell a broken keyboard?</summary>Ask a buyer for a scrap quote. A recycler may recover copper from the wiring and tiny amounts of precious metals from some contacts. The buyer sets a price for the item or batch. Leave the device intact.</details>
+        <details><summary>What if my model is missing?</summary>Choose Other and type the model. We use a category estimate where available. For Other tech, pick the closest item type. You can also type a name under Something else. We show a price when we have matching evidence.</details>
+        <details><summary>What if the battery looks swollen?</summary>Stop using and charging it. Do not open it or put it in household waste. Ask a specialist battery recycler for safe handling advice.</details>
+        <details><summary>Will anyone contact me?</summary>No. Save your checklist locally or contact a store yourself. Wealthora does not make bookings.</details>
+      </div>
+    </section>
+  </div>
+  <!-- Hide inactive views instead of rebuilding them, so edits survive Back. -->
+  <section class="page wrap" id="details" hidden>
+    <div class="details-copy">
+      <a class="back" href="#home"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg> Back</a>
+      <h1 tabindex="-1">Device details<span>.</span></h1>
+      <form autocomplete="off" id="device" novalidate>
+        <div class="wide">
+          <select id="kind" class="dataSelect" tabindex="-1" aria-hidden="true"></select>
+          <div id="deviceTypes" role="group" aria-label="Device type"></div>
+        </div>
+        <button class="wide" id="boardIntent" type="button" aria-pressed="false"><b>Explore parts first</b><span>Optional</span></button>
+        <label class="wide" hidden>What kind of tech do you have?
+          <select id="techType"><option value="">Choose an item</option></select>
+        </label>
+        <label class="wide" hidden><b id="specLabel">Compare with</b><select id="techSpec" disabled></select></label>
+        <label class="wide" hidden>What is it?<input id="techName" spellcheck="false" autocorrect="off" maxlength="60" placeholder="e.g. Wi-Fi router or smart speaker"></label>
+        <div class="field-group">
+          <label>Brand<select id="brand"><option value="">Select a brand</option></select></label>
+          <label hidden>Other brand<input id="customBrand" spellcheck="false" autocorrect="off" maxlength="45" placeholder="Enter the brand"></label>
+        </div>
+        <div class="field-group">
+          <label>Model<select id="model"><option value="">Select a model</option></select></label>
+          <label hidden>Other model<input id="customModel" spellcheck="false" autocorrect="off" maxlength="60" placeholder="Enter the model"></label>
+        </div>
+        <div class="ageControl wide">
+          <label for="age">Age in years</label>
+          <input id="ageTrack" type="range" min="0" max="15" step="0.5" value="0" aria-label="Device age in half-year steps">
+          <input id="age" type="number" min="0" max="15" step="any" inputmode="decimal" placeholder="0–15">
+        </div>
+        <div class="wide">
+          <div class="fieldTitle" id="conditionTitle">Condition</div>
+          <div id="conditionOptions" role="group" aria-labelledby="conditionTitle" aria-describedby="conditionError"></div>
+          <select id="condition" class="dataSelect" tabindex="-1" aria-hidden="true"><option value="">Choose a condition</option><option>Working</option><option>Damaged</option><option value="Battery risk">Swollen, hot or leaking battery</option></select>
+          <p class="conditionHint" id="conditionHint"></p>
+        </div>
+        <div class="wide noteField">
+          <label for="notes">Damage notes <em>(optional)</em></label>
+          <input id="notes" spellcheck="false" autocorrect="off" maxlength="240" placeholder="e.g. Two keys stick or left earbud is silent" aria-describedby="privacyNote">
+          <div id="quickNotes" role="group" aria-label="Add or remove a fault"></div>
+          <p id="privacyNote">Typed notes stay in this tab. The pricing server gets device selections, age, condition and fault categories. Leave out passwords, serial numbers and contact details.</p>
+        </div>
+        <div id="warning" role="alert" class="wide" hidden></div>
+        <button class="button" id="submitDevice"><span>Compare values</span> <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+    </div>
+    <!-- Reuse the same phone and finish controls as the home page. -->
+    <div id="preview">
+      <div class="previewArc" aria-hidden="true"></div>
+      <div id="filledDetails" role="status"><span></span><div aria-hidden="true"></div></div>
+      <div class="finishes" id="modelFinishes" role="group" aria-label="Phone finish"></div>
+      <span id="previewName" role="status"></span>
+      <button id="inspectButton" type="button" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>Inspect</button>
+      <div class="preview-stage" aria-hidden="true"><div id="gearPreview"></div><div class="preview-shadow"></div></div>
+    </div>
+  </section>
+  <section class="page wrap" id="result" hidden>
+    <a class="back" href="#details">← Edit device</a>
+    <div class="valuation">
+      <div class="valueScene">
+        <div class="valueHeading">
+          <p id="resultName"></p>
+          <p id="summary"></p>
+        </div>
+        <div class="turntable">
+          <div class="dial" aria-hidden="true"></div>
+          <canvas id="quoteDevice" aria-hidden="true"></canvas>
+        </div>
+        <div id="viewControls" hidden>
+          <div role="group" aria-label="Device view"><button data-view="0">Whole</button><button data-view="1">Exploded</button><button data-view="2">Board</button></div>
+          <p id="viewHint"></p>
+        </div>
+        <button id="turnDevice" aria-label="Turn device" title="Turn device">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8C-2 11 1 17 12 17S26 11 19 8M8 13l4 4-4 4M8 5h8"/></svg>
+          Rotate
+        </button>
+      </div>
+      <div class="valueTools">
+        <h1 tabindex="-1" aria-describedby="resultName summary difference advice"><span id="valueTitle">Compare values</span><i>.</i></h1>
+        <p id="chooseRoute">Select how you’d like to hand over your device.</p>
+        <div class="pair" role="group" aria-label="Choose which estimate to explore">
+          <button id="resale" class="quoteChoice">
+            <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10l9 9-9 9-10-10Z"/><circle cx="8" cy="9" r="1.5"/></svg>Resale</span>
+            <strong></strong><small></small><b hidden>Higher</b>
+          </button>
+          <button id="recycling" class="quoteChoice">
+            <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></svg>Recycling</span>
+            <strong></strong><small></small><b hidden>Higher</b>
+          </button>
+        </div>
+        <button id="boardRoute" aria-pressed="false" hidden><span>Parts &amp; metals</span><strong></strong></button>
+        <section id="boardPanel" hidden aria-label="Board estimate">
+          <div id="metalChoices" role="group" aria-label="Explore the board"></div>
+          <p id="locationNote" aria-live="polite"></p>
+          <div class="settlement">
+            <div class="settleTop"><span id="netLabel"></span><strong id="netValue" aria-live="polite"></strong></div>
+            <p id="basisNote"></p>
+            <label>Payment method<select id="payoutMethod"><option value="buyer">Sell one mobile board</option><option value="share">Share of metal value</option></select></label>
+            <div class="payoutInputs">
+              <label hidden>Material weight (g)<input type="number" id="partGrams" min="0.001" max="1000000" step="any"></label>
+              <label id="shareField">Your share (%)<input type="number" id="paidShare" min="0" max="100" step="any"></label>
+              <label>Removal &amp; fees (₹)<input type="number" id="boardFees" min="0" max="1000000" step=".01"></label>
+            </div>
+            <p id="netMath"></p>
+          </div>
+          <details id="boardSources"><summary>Weights and Indian prices</summary><div></div></details>
+        </section>
+        <div id="difference" role="status"></div>
+        <details id="offer">
+          <summary>Compare a buyer’s offer</summary>
+          <div class="offerFields">
+            <label for="amount">Your offer (₹)</label>
+            <input id="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal">
+            <input id="offerRange" type="range" min="0" aria-label="Adjust buyer’s offer">
+            <button id="restoreOffer">Reset</button>
+          </div>
+          <p id="offerResult" role="status"></p>
+        </details>
+        <div class="routeNote" aria-live="polite">
+          <h2 id="advice"></h2>
+          <p id="reason"></p>
+        </div>
+        <a class="button" id="planAction" href="#next">Plan handover <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div id="partsStrip">
+      <div><p id="stripText"></p></div>
+      <button id="resultMaterials" aria-haspopup="dialog">Browse scrap rates ↗</button>
+    </div>
+    <div class="quoteNotes">
+      <p id="asking" hidden></p>
+      <details id="evidence" hidden><summary>Market prices and sources</summary><p>Prices are shown in their original units. Component and metal rates are separate references. Never open a battery to weigh it.</p><div id="references"></div></details>
+      <details id="math"><summary>How we estimated this</summary><p></p><ul></ul></details>
+    </div>
+  </section>
+  <section class="page wrap" id="next" hidden>
+    <a class="back" href="#result">← Back to values</a>
+    <div class="planGrid">
+    <div class="planHero">
+      <div class="planIntro">
+        <p id="planModel"></p>
+        <h1 id="prepare" tabindex="-1">Prepare your device</h1>
+        <p id="planEstimate"></p>
+        <p id="planSummary"></p>
+      </div>
+      <div id="orbit" aria-hidden="true">
+        <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="110"/><circle id="orbitFill" cx="120" cy="120" r="110" pathLength="100"/></svg>
+        <canvas id="planDevice"></canvas>
+      </div>
+    </div>
+      <div id="planDesk">
+        <div id="planSwitch" role="group" aria-label="Handover views">
+          <button id="guideTab" aria-controls="prepList">Checklist</button>
+          <button id="optionsTab" aria-controls="pickup">Find a buyer</button>
+        </div>
+        <div id="prepList">
+          <div class="planHeading"><span id="stepNumber"></span><span id="taskCount" role="status"></span></div>
+          <div id="taskRail" role="group" aria-label="Go to task"></div>
+          <div class="tasks" aria-live="polite"></div>
+          <div id="taskActions">
+            <button id="prevTask" aria-label="Previous task">←</button>
+            <button id="nextTask" aria-label="Next task">→</button>
+            <button id="continuePlan" class="button">Mark done ✓</button>
+          </div>
+        <section id="eraseHelp" hidden>
+          <label><input id="cannotErase" type="checkbox"><span id="holdLabel">I can’t verify the erase</span></label>
+          <a id="eraseSource" target="_blank" rel="noopener noreferrer"></a>
+
+          <p id="holdAdvice" hidden data-erase="Keep the device. Contact the maker or a verified data destruction specialist. Ask for witnessed destruction and a certificate. A broken screen or an empty folder is no proof of erasure. Never give a middleman your unlock code."></p>
+        </section>
+        </div>
+        <div id="pickup" hidden>
+        <section id="boardPlan" hidden><h3>Board recovery</h3><p></p><a target="_blank" rel="noopener noreferrer">Check buyer rate ↗</a></section>
+        <div id="scrapQuote">
+          <h3 id="scrapName"></h3>
+          <p>Zolopik lists keyboards, mice and cables. Ask if they’ll collect a single item.</p>
+          <a class="button" href="https://zolopik.com/services/sell-e-waste-online/" target="_blank" rel="noopener noreferrer">Ask Zolopik ↗</a>
+          <details><summary>What to ask</summary><p id="scrapEnquiry"></p></details>
+        </div>
+      <section id="buyerGuide" hidden>
+        <h2>Find a buyer</h2>
+        <p>We don’t have a verified local resale store for this item. Ask a repair shop or a second-hand buyer for an inspected price.</p>
+        <h3>Message to a buyer</h3><p id="buyerDraft"></p>
+        <button id="copyDraft" class="button">Copy message</button>
+        <a href="#result" class="tourStart">Back to comparison ↗</a>
+      </section>
+      <div id="directory">
+        <div class="planHeading"><h2 id="directoryHeading">Nearby options</h2><span>Mattikere · Bengaluru</span></div>
+        <div class="filters" role="group" aria-label="Filter locations">
+          <button data-service="all">All</button><button data-service="recycle">Recycling</button><button data-service="sell">Phone resale</button>
+        </div>
+        <div id="places"></div>
+        <details id="mapOptions"><summary>Map and distance</summary><div id="mapPermission">
+          <button id="loadMap" aria-pressed="false">Load Google Maps</button>
+          <p>Google receives your IP address and the selected store location when you load the map. Google may use cookies. You can use the addresses above without loading it.</p>
+        </div>
+        <iframe hidden id="branchMap" title="Google Maps" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
+        <a id="mapLink" target="_blank" rel="noopener noreferrer"></a>
+        <div class="locateRow"><button id="locate">◎ Use my location</button><span id="localDistance" role="status">Distances stay in this tab. Your browser may use a location provider.</span></div>
+        </details><p class="verifyPlace">Call before visiting. Drop-off may be unpaid. <a href="https://www.croma.com/lp-croma-e-waste" target="_blank" rel="noopener noreferrer">Croma’s collection policy ↗</a></p>
+      </div>
+        </div>
+        <details id="batteryAdvice"><summary>Battery safety</summary><p id="batteryText"></p>
+          <a href="https://eprbattery.cpcb.gov.in/" target="_blank" rel="noopener noreferrer">Battery waste portal ↗</a>
+        </details>
+      </div>
+    </div>
+    <div id="planFoot"><div><h3 id="visitTitle"></h3><span id="visitDetail"></span></div>
+      <button class="button" id="savePlan">Save my plan ↓</button>
+    </div>
+    <button class="back" id="reset">Clear this session</button>
+  </section>
+</main>
+<footer class="wrap">Indian price references and sample estimates · Final offers depend on inspection.
+  <details id="privacyInfo"><summary>Privacy and your data</summary>
+    <p>Wealthora uses a pricing service. Device selections, age, condition and fault categories go to the server. Search terms go to the price index. The hosting provider may log IP addresses and request details. The app does not keep a history of your quotes or searches. Public market prices are stored separately.</p>
+    <p>Free-text device names and notes stay in this tab. Never enter accounts, passcodes, serial numbers or addresses. Location is optional. Your browser may use a location provider. Wealthora calculates distances here and sends only the store location to a map you choose to open.</p>
+    <p>External links open other sites with their own privacy practices. A saved plan is a plain text download. Delete it yourself on shared devices. Clearing the session reloads this tab. It does not delete downloads, browser history, cloud copies or data on your electronics.</p>
+    <button id="clearSession" class="button">Clear this session</button>
+  </details></footer>
+</body>
+</html>

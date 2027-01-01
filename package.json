@@ -1,0 +1,1 @@
+{"name":"wealthora","private":true,"scripts":{"start":"node server.mjs","test":"node --test","train":"node backend/train-damage.mjs","refresh":"node backend/refresh.mjs --force"},"engines":{"node":">=24"},"dependencies":{"@huggingface/transformers":"^3.8.1","playwright-core":"^1.66.1"}}

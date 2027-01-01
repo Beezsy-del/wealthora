@@ -1,0 +1,15 @@
+wealthora.sqlite*
+.env*
+.venv/
+node_modules/
+*.zip
+imports/
+backend/*.py
+backend/import.mjs
+server.mjs
+test/
+models/all-MiniLM-L6-v2/
+docs/
+.venv/
+.vercel/
+dist/
