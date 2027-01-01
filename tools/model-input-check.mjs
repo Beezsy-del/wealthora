@@ -60,6 +60,20 @@ try{
   await testStage('#result .turntable');
   if(!flat){
     assert(await page.evaluate(()=>byId('quoteDevice').width>=1024));
+    await page.click('#turnDevice');
+    await page.waitForFunction(()=>quoteInput.turning&&quoteInput.angle>5);
+    const box=await page.locator('#result .turntable').boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    assert(await page.evaluate(()=>!rotationFrame&&!quoteInput.turning));
+    const start=await page.evaluate(()=>quoteInput.offsets()[0]);
+    await page.mouse.move(box.x+box.width/2+70,box.y+box.height/2);
+    await page.waitForFunction(start=>quoteInput.offsets()[0]>start+10,start);
+    await page.mouse.up();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.click('#turnDevice');
+    await page.waitForFunction(()=>quoteInput.angle===180);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await page.click('#boardRoute');
     await page.waitForFunction(()=>!rotationFrame);
     await testStage('#result .turntable');
