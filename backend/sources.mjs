@@ -1,3 +1,4 @@
+import {phoneFeed} from "./phone-feeds.mjs";
 import {exactAccessory,resaleFeeds} from './resale.mjs';
 import {otherFeeds} from './other-feeds.mjs';
 // Read public Indian prices. No user data enters these fixed source URLs.
@@ -169,3 +170,6 @@ sources.push(...otherFeeds,...resaleFeeds,
   asking('mouse','Logitech','M185','computer-accessories_c1515/q-m185'),
   asking('keyboard','Logitech','K380','computer-accessories_c1515/q-k380'),
   asking('power','Anker','PowerCore 20000','accessories_c1457/q-anker-power-bank'));
+for(const [brand,model,slug] of [...phones,['Apple','iPhone XR','xr-128-gb']]){
+  sources.push(phoneFeed(brand,model,Number(slug.match(/-(\d+)-gb$/)[1])));
+}

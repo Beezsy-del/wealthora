@@ -74,7 +74,7 @@ async function otherMarket(context,candidates,input){
   const count=asks.length,mid=Math.floor(count/2);
   const benchmark=count>=3?{type:'ask',source:[...new Set(asks.map(a=>a.source))].join(' + '),label:group,count,
     low:(asks[mid].low+asks[count-1-mid].low)/2}:null;
-  return {...context,benchmark,scrap,comparison:group,askCount:count,
+  return {...context,asks,benchmark,scrap,comparison:group,askCount:count,
     sources:[...directItems,bulk,...asks].filter(Boolean)};
 }
 
@@ -113,7 +113,7 @@ export async function retrieve(db,input){
     }
   }
   const components=ranked.filter(r=>r.type==='component'||(r.type==='scrap'&&r!==scrap)).slice(0,4);
-  return {...context,benchmark,scrap,sources:[...exact.slice(0,6),...related,scrap,...components,...materials].filter(Boolean)};
+  return {...context,asks,askCount:asks.length,benchmark,scrap,sources:[...exact.slice(0,6),...related,scrap,...components,...materials].filter(Boolean)};
 }
 
 async function rank(candidates,text){

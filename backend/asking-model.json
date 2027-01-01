@@ -1,0 +1,250 @@
+{
+  "source": "OLX India",
+  "target": "asking INR",
+  "algorithm": "CatBoost 1.2.10",
+  "checked": 1798799380571,
+  "rows": 397,
+  "heldOut": 82,
+  "model": {
+    "maeINR": 1978,
+    "medianErrorPct": 27.0
+  },
+  "median": {
+    "maeINR": 1973,
+    "medianErrorPct": 26.8
+  },
+  "estimates": [
+    {
+      "kind": "earbuds",
+      "brand": "Apple",
+      "model": "AirPods Pro 2",
+      "spec": "",
+      "count": 8,
+      "inr": 10349
+    },
+    {
+      "kind": "earbuds",
+      "brand": "Samsung",
+      "model": "Galaxy Buds2",
+      "spec": "",
+      "count": 6,
+      "inr": 3079
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "adapter",
+      "spec": "20",
+      "count": 23,
+      "inr": 1304
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "adapter",
+      "spec": "25",
+      "count": 14,
+      "inr": 984
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "adapter",
+      "spec": "33",
+      "count": 15,
+      "inr": 707
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "cable",
+      "spec": "apple",
+      "count": 23,
+      "inr": 1218
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "cable",
+      "spec": "standard",
+      "count": 13,
+      "inr": 345
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "card",
+      "spec": "128",
+      "count": 13,
+      "inr": 1550
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "card",
+      "spec": "256",
+      "count": 7,
+      "inr": 2887
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "card",
+      "spec": "32",
+      "count": 7,
+      "inr": 679
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "card",
+      "spec": "64",
+      "count": 9,
+      "inr": 994
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "controller",
+      "spec": "",
+      "count": 34,
+      "inr": 1290
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "dongle",
+      "spec": "",
+      "count": 14,
+      "inr": 598
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "flash",
+      "spec": "128",
+      "count": 9,
+      "inr": 1278
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "flash",
+      "spec": "32",
+      "count": 7,
+      "inr": 888
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "flash",
+      "spec": "64",
+      "count": 9,
+      "inr": 773
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "hub",
+      "spec": "basic",
+      "count": 6,
+      "inr": 166
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "hub",
+      "spec": "multi",
+      "count": 15,
+      "inr": 2688
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "microphone",
+      "spec": "",
+      "count": 7,
+      "inr": 3013
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "router",
+      "spec": "",
+      "count": 30,
+      "inr": 1303
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "ssd",
+      "spec": "1024",
+      "count": 24,
+      "inr": 14532
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "ssd",
+      "spec": "2048",
+      "count": 9,
+      "inr": 21175
+    },
+    {
+      "kind": "other",
+      "brand": "",
+      "model": "webcam",
+      "spec": "",
+      "count": 30,
+      "inr": 1759
+    },
+    {
+      "kind": "phone",
+      "brand": "Apple",
+      "model": "iPhone 13",
+      "spec": "128",
+      "count": 13,
+      "inr": 27360
+    },
+    {
+      "kind": "phone",
+      "brand": "Apple",
+      "model": "iPhone 14",
+      "spec": "128",
+      "count": 13,
+      "inr": 29947
+    },
+    {
+      "kind": "phone",
+      "brand": "Apple",
+      "model": "iPhone 15",
+      "spec": "128",
+      "count": 8,
+      "inr": 39448
+    },
+    {
+      "kind": "phone",
+      "brand": "Apple",
+      "model": "iPhone XR",
+      "spec": "128",
+      "count": 19,
+      "inr": 12669
+    },
+    {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "Galaxy S22",
+      "spec": "128",
+      "count": 7,
+      "inr": 20446
+    },
+    {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "Galaxy S24 Ultra",
+      "spec": "256",
+      "count": 5,
+      "inr": 64690
+    }
+  ]
+}

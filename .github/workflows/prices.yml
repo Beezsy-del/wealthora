@@ -17,6 +17,10 @@ on:
         description: Verify without writing to Supabase
         type: boolean
         default: false
+      phone_asks:
+        description: Refresh only Indian phone listings
+        type: boolean
+        default: false
       recovery:
         description: Limit this run to recovery sources
         type: boolean
@@ -74,7 +78,7 @@ jobs:
       - if: needs.cloud.result == 'success'
         run: node backend/index-resale.mjs --cloud
       - if: inputs.resale == '' && needs.cloud.result == 'skipped'
-        run: node backend/refresh.mjs --force ${{ inputs.recovery && '--recovery' || '' }}
+        run: node backend/refresh.mjs --force ${{ inputs.phone_asks && '--phone-asks' || inputs.recovery && '--recovery' || '' }}
       - run: node backend/export-market.mjs
       - uses: actions/upload-artifact@v4
         with:

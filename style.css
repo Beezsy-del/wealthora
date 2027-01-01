@@ -1254,10 +1254,10 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
 #device select:hover,#rates select:hover{border-color:var(--accent)}
 #next #planDesk,.quoteChoice,.valueScene,#previewStage{box-shadow:var(--shadow-soft)}
 #planEstimate,.quoteChoice strong,#taskCount,.rate strong {font-variant-numeric:tabular-nums}
-#priceBasis {border:0;background:var(--soft-fill);border-radius:var(--control-radius);padding:0 16px;margin:12px 0 0}
-#priceBasis summary {padding:13px 0;color:var(--accent);font-weight:600}
-#priceBasis p{font-size:15px;line-height:1.45;margin:0 0 14px}
-.boardOpen #priceBasis{display:none}
+:is(#priceBasis,#quoteEvidence) {border:0;background:var(--soft-fill);border-radius:var(--control-radius);padding:0 16px;margin:12px 0 0}
+:is(#priceBasis,#quoteEvidence) summary {padding:13px 0;color:var(--accent);font-weight:600}
+:is(#priceBasis,#quoteEvidence) p{font-size:15px;line-height:1.45;margin:0 0 14px}
+.boardOpen :is(#priceBasis,#quoteEvidence){display:none}
 #rates[open]{padding:0;width:min(94vw,720px);display:flex;flex-direction:column;max-height:88dvh;overflow:hidden;background:var(--surface);--pad:clamp(18px,3.1vw,34px);box-shadow:0 20px 90px #092b223d}
 #rates .guideTop {padding:var(--pad) var(--pad) 12px;background:linear-gradient(125deg,var(--paper),var(--soft-fill));border-bottom:1px solid var(--edge)}
 #rates .guideHead h2{letter-spacing:-.06em;color:var(--text)}

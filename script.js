@@ -425,6 +425,7 @@ async function showResult(){
   const single=prices.sources?.filter(row=>row.type==="ask")??[];
 
   showBasis(input,prices,blocked,single);
+  showListingEvidence(prices.insights,blocked);
   if(blocked){
     for(const card of document.querySelectorAll(".pair strong")) card.textContent="";
     byId("math").querySelector("p").textContent="";
@@ -2276,8 +2277,9 @@ function syncDetails(){
   byId('warning').hidden=!risk;
   byId('warning').textContent=risk?safety:'';
   const tips={phone:'Check the screen, cameras and charging port.',keyboard:'Try every key and check the connection.',mouse:'Check the buttons, scroll wheel and tracking.',earbuds:'Check both buds and the charging case.',power:'Check the case and label. Leave damaged packs unplugged.'};
-  byId('conditionHint').textContent=risk?'':conditionField.value==='Damaged'?'Choose a fault below or describe it in your own words.':
-    conditionField.value==='Working'?tips[kind.value]||'Include any known faults below.':'Choose Battery risk if the battery is swollen, hot or leaking.';
+  const fault=assessNotes(noteField.value);
+  byId('conditionHint').textContent=risk?'':fault.label|| (conditionField.value==='Damaged'?'Choose a fault below or describe it in your own words.':
+    conditionField.value==='Working'?tips[kind.value]||'Include any known faults below.':'Choose Battery risk if the battery is swollen, hot or leaking.');
   const intent=byId('boardIntent');
   intent.hidden=risk;
   intent.querySelector('span').textContent=intent.getAttribute('aria-pressed')==='true'?'3D breakdown on':'Optional';
@@ -2347,6 +2349,19 @@ const pastAds={
   'Logitech M185':[200,'21 Jun 2024','https://techenclave.com/t/wireless-mice-apple-logitech-and-tecmac/269257'],
   'Logitech K380':[1200,'10 Dec 2025','https://techenclave.com/t/logitech-k380-bluetooth-keyboard/407179']
 };
+function showListingEvidence(data,blocked){
+  const panel=byId('quoteEvidence');
+  panel.open=false;
+  panel.hidden=blocked||!data||data.count<3;
+  if(panel.hidden)return;
+  const {count,low,high,prediction,confidence,storage,updated}=data;
+  const date=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
+  panel.querySelector('summary').textContent=count+' listings'+(storage?' · '+storage+' GB':'')+' · '+confidence+' confidence';
+  panel.querySelector('p').textContent='Middle price range '+money(low)+'–'+money(high)+'. Last checked '+date(updated)+'. '+
+    (prediction?'Model estimate '+money(prediction.inr)+' from '+prediction.count+' similar ads (training snapshot '+date(prediction.checked)+'). ':'')+
+    'These are asking prices before any adjustment for your device. Final offers can differ.'+
+    (confidence==='limited'?' The sample is small, older or spread across a wide range.':'');
+}
 function showBasis(input,prices,blocked,asks){
   const panel=byId('priceBasis'),key=input.brand+' '+input.model;
   const archive=pastAds[key];
