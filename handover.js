@@ -509,13 +509,17 @@ function priceGap(value,low,high,ceiling=false,offer=false){
 
 // Redraw the selected mesh only while the pointer moves. Keep the pose
 // separate from the step-one camera so going back never changes the selection.
-let modelFrame,boardPose;
+let modelFrame,boardPose,quoteInput;
 function stopModelInput(){
   cancelAnimationFrame(modelFrame);
   modelFrame=0;
 }
 function enableModelInput(stage,display){
   let drag=null,x=0,y=0,yaw=0,pitch=0;
+  const input={angle:0,turning:false,
+    reset(){x=y=yaw=pitch=this.angle=0;this.turning=false},
+    offsets(){return [yaw,pitch]}
+  };
   function draw(){
     modelFrame=0;
     if(stopArrival||rotationFrame||!stage.getClientRects().length)return;
@@ -524,7 +528,7 @@ function enableModelInput(stage,display){
     pitch+=(y-pitch)*blend;
     if(renderModel){
       if(display.id==='quoteDevice'&&!byId('boardPanel').hidden&&boardPose)boardPose(yaw,pitch);
-      else renderModel.orbit(yaw,null,1,pitch);
+      else renderModel.orbit(input.angle+yaw,null,1,pitch);
       const ctx=display.getContext('2d');
       ctx.clearRect(0,0,display.width,display.height);
       ctx.drawImage(modelCanvas,0,0,display.width,display.height);
@@ -537,11 +541,18 @@ function enableModelInput(stage,display){
   stage.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
     stopArrival?.();
+    if(input.turning){
+      endRotation();
+      input.turning=false;
+      // Resume from the nearest equivalent angle, avoiding a full rewind.
+      yaw=x=input.angle-360*Math.round(input.angle/360);
+      input.angle=0;
+    }
     stage.setPointerCapture(e.pointerId);
     drag=[e.clientX,e.clientY,yaw,pitch];
   };
   stage.onpointermove=e=>{
-    if(!e.isPrimary||rotationFrame||stopArrival)return;
+    if(!e.isPrimary||stopArrival)return;
     if(drag){
       x=drag[2]+(e.clientX-drag[0])*.52;
       if(!renderModel)x=Math.max(-55,Math.min(55,x));
@@ -552,15 +563,19 @@ function enableModelInput(stage,display){
       x=((e.clientX-rect.left)/rect.width-.5)*42;
       y=(.5-(e.clientY-rect.top)/rect.height)*32;
     }
-    queue();
+    if(rotationFrame){
+      if(drag){yaw=x;pitch=y}
+    }else queue();
   };
   function rest(){
     if(drag)return;
     x=y=0;
-    queue();
+    if(rotationFrame)yaw=pitch=0;
+    else queue();
   }
   stage.onlostpointercapture=()=>{drag=null;rest()};
   stage.onpointerleave=rest;
+  return input;
 }
 let rotationFrame;
 function endRotation(){
@@ -575,7 +590,7 @@ function placeAdvice(urgent){
 }
 function setupComparison(input,prices){
   const page=byId('result'),display=byId('quoteDevice'),rotate=byId('turnDevice');
-  enableModelInput(display.parentElement,display);
+  quoteInput=enableModelInput(display.parentElement,display);
   enableModelInput(byId('orbit'),byId('planDevice'));
   const blocked=Boolean(prices.risk||prices.manual);
   const {resale,recycling,scrap}=prices;
@@ -596,12 +611,16 @@ function setupComparison(input,prices){
     if(!renderModel)return;
     stopArrival?.();
     endRotation();
+    quoteInput.reset();
+    quoteInput.turning=true;
     const started=performance.now();
     const ctx=display.getContext('2d');
     const draw=t=>{
       if(!renderModel)return;
       const fraction=Math.max(0,Math.min(1,(t-started)/1450));
       const angle=reduceMotion.matches?(rotate.dataset.reverse?0:180):180*(1-Math.cos(Math.PI*fraction));
+      quoteInput.angle=angle%360;
+      quoteInput.turning=!reduceMotion.matches&&fraction<1;
       renderModel.orbit(angle);
       ctx.clearRect(0,0,display.width,display.height);
       ctx.drawImage(modelCanvas,0,0,display.width,display.height);
@@ -778,6 +797,8 @@ function setupBoard(input,prices){
   const display=byId('quoteDevice'),ctx=display.getContext('2d');
   function move(target,id=0){
     endRotation();
+    quoteInput.reset();
+    rotate.dataset.reverse='';
     material=id;
     for(const btn of views.querySelectorAll('button'))btn.setAttribute('aria-pressed',+btn.dataset.view===target);
     for(const btn of choices.children)btn.setAttribute('aria-pressed',+btn.dataset.material===id);
@@ -788,7 +809,7 @@ function setupBoard(input,prices){
       const t=reduceMotion.matches?1:ramp(time-start,0,Math.max(1,Math.abs(target-from)*850));
       if(!renderModel)return;
       position=from+(target-from)*ease(t);
-      renderModel.boardView(position,material);
+      renderModel.boardView(position,material,...quoteInput.offsets());
       ctx.clearRect(0,0,display.width,display.height);
       ctx.drawImage(modelCanvas,0,0,display.width,display.height);
       rotationFrame=t<1?requestAnimationFrame(frame):0;
