@@ -7,7 +7,7 @@ import pricing from '../pricing.js';
 
 export function trainingRows(items,now=Date.now()){
   const seen=new Set(),rows=[];
-  for(const r of items.sort((a,b)=>b.checked-a.checked)){
+  for(const r of items.toSorted((a,b)=>b.checked-a.checked)){
     const id=r.url?.match(/^https:\/\/www\.olx\.in\/item\/[\w-]+-iid-(\d+)$/)?.[1];
     if(!id||seen.has(id)||r.source!=='OLX India'||r.type!=='ask'||r.unit!=='unit'||!Number.isSafeInteger(r.low)||
        !(r.low>0&&r.low<1000000)||r.high!==r.low||!(now-r.checked>=0&&now-r.checked<48*3600000))continue;

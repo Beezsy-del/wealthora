@@ -1,3 +1,4 @@
+import {phoneCapacity} from './pricing-insights.mjs';
 import pricing from '../pricing.js';
 import {lookup} from './store.mjs';
 import {loadEncoder} from './encoder.mjs';
@@ -95,10 +96,15 @@ export async function retrieve(db,input){
     .catch(()=>candidates.filter(r=>r.kind==='*'||r.kind.split(',').includes(input.kind)).map(({vector,...item})=>item));
   const related=ranked.filter(r=>r.type==='openbox'&&matches(r,input));
   const exact=ranked.filter(r=>['ask','ceiling'].includes(r.type)&&matches(r,input));
-  const asks=exact.filter(r=>r.type==='ask').sort((a,b)=>a.low-b.low);
+  const ceiling=exact.find(r=>r.type==='ceiling');
+  const capacity=ceiling&&phoneCapacity(ceiling);
+  const listedAsks=exact.filter(r=>r.type==='ask');
+  const homogeneous=new Set(listedAsks.map(phoneCapacity)).size===1;
+  const asks=listedAsks.filter(r=>input.kind!=='phone'||
+    (capacity?phoneCapacity(r)===capacity:homogeneous)).sort((a,b)=>a.low-b.low);
   const mid=Math.floor(asks.length/2);
   const median=asks.length>=3 ? (asks[mid].low+asks[asks.length-1-mid].low)/2 : null;
-  const benchmark=exact.find(r=>r.type==='ceiling') ||
+  const benchmark=ceiling ||
     (median?{type:'ask',source:[...new Set(asks.map(a=>a.source))].join(' + '),label:asks[0].label,low:median,count:asks.length}:null);
   // Prefer a general recycler rate for comparisons. Keep regional alternatives visible.
   const eligible=ranked.filter(r=>r.type==='scrap' && r.unit==='unit' && r.kind!=='other' &&
@@ -113,7 +119,7 @@ export async function retrieve(db,input){
     }
   }
   const components=ranked.filter(r=>r.type==='component'||(r.type==='scrap'&&r!==scrap)).slice(0,4);
-  return {...context,asks,askCount:asks.length,benchmark,scrap,sources:[...exact.slice(0,6),...related,scrap,...components,...materials].filter(Boolean)};
+  return {...context,asks,askCount:asks.length,benchmark,scrap,sources:[...([ceiling,...asks].filter(Boolean).slice(0,6)),...related,scrap,...components,...materials].filter(Boolean)};
 }
 
 async function rank(candidates,text){

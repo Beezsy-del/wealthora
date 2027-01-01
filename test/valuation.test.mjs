@@ -35,6 +35,9 @@ test('Model stays separate from offers and expires with thin or stale data',asyn
   const now=model.checked;
   const asks=Array.from({length:6},(_,i)=>({low:25000+i*1000,storage:128,checked:now}));
   assert.ok(insights(input,{asks},now).prediction.inr>0);
+  const labelOnly={low:22000,label:'Apple iPhone 14 128 GB',checked:now};
+  assert.ok(insights(input,{asks:[labelOnly,...asks]},now).prediction);
+  assert.equal(insights(input,{asks:[{...labelOnly,storage:256},...asks]},now).storage,undefined);
   assert.equal(insights(input,{asks},now+31*86400000).count,0);
   assert.equal(insights(input,{asks:asks.slice(0,4)},now).prediction,undefined);
   assert.equal(insights(input,{asks:asks.map(a=>({...a,storage:256}))},now).prediction,undefined);
