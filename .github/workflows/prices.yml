@@ -65,3 +65,9 @@ jobs:
           MARKET_KEY: ${{ vars.MARKET_KEY }}
           MARKET_WRITE_TOKEN: ${{ secrets.MARKET_WRITE_TOKEN }}
         run: node backend/publish.mjs
+      - if: github.ref == 'refs/heads/main' && !inputs.dry_run
+        continue-on-error: true
+        env:
+          MARKET_URL: ${{ vars.MARKET_URL }}
+          MARKET_KEY: ${{ vars.MARKET_KEY }}
+        run: node backend/check-resale-age.mjs
