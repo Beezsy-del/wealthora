@@ -1,8 +1,9 @@
+import {readFileSync} from 'node:fs';
 import {decodeBatch} from './resale-batch.mjs';
 import {indexPage} from './market.mjs';
 import {openStore} from './store.mjs';
 
-const groups=decodeBatch(process.env.RESALE_BATCH);
+const groups=decodeBatch(process.argv.includes('--cloud')?readFileSync('resale.json','utf8'):process.env.RESALE_BATCH);
 const db=openStore();
 try{
   if(db.prepare('select 1 from price_index limit 1').get())throw Error('Expected a clean job database');
