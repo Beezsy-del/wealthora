@@ -29,6 +29,7 @@
   <script defer src="gear.js"></script>
   <script defer src="data.js"></script>
   <script defer src="logos.js"></script>
+  <script defer src="pickup.js"></script>
   <script defer src="handover.js"></script>
   <script defer src="script.js"></script>
 </head>
@@ -527,10 +528,26 @@
         </div>
         <section id="doorstep" hidden>
           <div class="planHeading"><h2>Doorstep collection</h2><span>Bengaluru</span></div>
-          <h3 id="doorProvider"></h3>
-          <p id="doorInfo"></p>
-          <a class="button" id="doorLink" target="_blank" rel="noopener noreferrer"></a>
-          <p class="doorPrivacy">Check your PIN code and confirm fees with the provider. Enter your address only on their site. No pickup has been booked.</p>
+          <p id="doorInfo">Pick a weekday for a personal reminder. Wealthora isn’t collecting devices yet.</p>
+          <form id="pinForm" autocomplete="off">
+            <label for="doorPin">PIN code</label>
+            <div><input id="doorPin" inputmode="numeric" required maxlength="6" pattern="[1-9][0-9]{5}" placeholder="6 digits" aria-describedby="pinResult">
+            <button class="button">Check PIN</button></div>
+          </form>
+          <p id="pinResult" role="status"></p>
+          <div id="doorTimes" hidden>
+            <div class="planHeading"><strong>Preferred day</strong><span>Mon – Fri · IST</span></div>
+            <div id="doorDays" role="group" aria-label="Next five weekdays"></div>
+            <div id="doorHours" role="group" aria-label="Preferred time"></div>
+            <button type="button" id="saveWindow" class="button" disabled>Save to my plan</button>
+          </div>
+          <div id="doorSaved" hidden>
+            <h3 id="doorWhen" tabindex="-1"></h3>
+            <p>Saved in this tab. No pickup has been booked.</p>
+            <button type="button" class="button" id="calendarFile">Add to calendar ↓</button>
+            <button type="button" id="editWindow">Change time</button>
+          </div>
+          <p class="doorPrivacy">Your PIN stays in this tab. Need a pickup now? <a id="doorLink" target="_blank" rel="noopener noreferrer"></a></p>
         </section>
         <div id="pickup" hidden>
         <section id="boardPlan" hidden><h3>Board recovery</h3><p></p><a target="_blank" rel="noopener noreferrer">Check buyer rate ↗</a></section>
