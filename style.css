@@ -1314,3 +1314,9 @@ body .button:hover,.story .hero .button:hover,#next .button:hover{background:var
 #pastBuybacks {padding:16px 0;border-bottom:1px solid currentColor}
 #pastBuybacks p {margin:6px 0}
 #pastBuybacks a {display:block;padding:8px 0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;line-height:1.45}
+
+#modelStatus {position:fixed;z-index:1001;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:24px;background:var(--dark);color:#fff;font:600 14px Arial;white-space:nowrap}
+#modelStatus button {color:inherit;text-decoration:underline}
+#modelStatus:has(button[hidden])::before {content:'';width:12px;height:12px;border-radius:50%;border:2px solid #ffffff66;border-top-color:#fff;animation:loadingModel .8s linear infinite}
+@keyframes loadingModel {to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#modelStatus::before{animation:none!important}}

@@ -11,7 +11,8 @@
     "excludeFiles":"{node_modules/onnxruntime-node/bin/napi-v3/{darwin,win32,linux/arm64}/**,node_modules/onnxruntime-web/dist/*.wasm}",
     "maxDuration":30
   }},
-  "headers":[{"source":"/(.*)","headers":[
+  "headers":[{"source":"/geometry/(.*)","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
+  {"source":"/(.*)","headers":[
     {"key":"X-Content-Type-Options","value":"nosniff"},
     {"key":"Referrer-Policy","value":"no-referrer"},
     {"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=(self), payment=()"},

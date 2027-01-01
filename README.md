@@ -150,7 +150,11 @@ In **Inspect**, drag sideways to see the back of an accessory. Select **Reset** 
 
 The models are original illustrations. Visual references included [AirPods Pro](https://superhivemarket.com/products/airpods-pro-2-2024), [Galaxy Buds2 Pro](https://sketchfab.com/3d-models/galaxy-buds-2-pro-bora-purple-36cbd9fdd6744da09325f4d35d777ea9), [a mechanical keyboard](https://sketchfab.com/3d-models/computer-mechanical-keyboard-75d5e488a04d4571a7f8392b8378fbf4), [MX Master 3S](https://grabcad.com/library/logitech-mx-master-3s-1), [a compact adapter](https://grabcad.com/library/mini-usb-wifi-adapter-1), [a USB-C charger](https://grabcad.com/library/apple-eu-20w-usb-c-power-adapter-1), [a portable drive](https://www.turbosquid.com/3d-models/3d-model-samsung-t7-shield-ssd-hard-drive-2tb-2003257) and [a game controller](https://sketchfab.com/3d-models/dualsense-controller-86e26337a3a34239bd9b5b863e5ac393). Capacities and markings on generic items are examples.
 
-The browser reads the curved shells from sculpts.js. To rebuild them after changing tools/sculpt.cpp, run these commands from the project folder. The normal site startup does not need a compiler.
+The homepage renders the phone without downloading any accessory geometry. The build and local server split sculpts.js into seven lossless, independently cached binary files. Each file stores the changes in ten sample channels and uses gzip. Its filename changes whenever its contents change. Keep the files as binary data without an HTTP Content-Encoding header because the browser decodes them in model-loader.js.
+
+The homepage prepares common shapes after the first frames. Variant shapes load on demand. A slow download leaves the last complete model visible. Direct file access and older browsers use the original sculpts.js on demand. With the local server running, use `node tools/preview-check.mjs` to check delayed transfers, quick switches and retry behavior.
+
+To rebuild the shells after changing tools/sculpt.cpp, run these commands from the project folder. The normal site startup does not need a compiler.
 
 ```sh
 c++ -std=c++17 -O3 tools/sculpt.cpp -o /tmp/wealthora-sculpt

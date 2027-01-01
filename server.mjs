@@ -1,3 +1,4 @@
+import {modelAssets} from './tools/mesh-assets.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {evaluate} from './api/quote.mjs';
@@ -6,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {retrieve,current,search} from './backend/market.mjs';
 import {openStore,lookup} from './backend/store.mjs';
 const db=openStore();
+const meshes=modelAssets();
 const assets=['index.html','style.css','data.js','script.js','pricing.js','logos.js','gear.js','sculpts.js','handover.js','boot.js'];
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
@@ -40,6 +42,11 @@ createServer(async(req,res)=>{
       const result=await evaluate(body,input=>retrieve(db,input).catch(()=>lookup(db,input)));
       res.setHeader('Content-Type','application/json');
       return res.end(JSON.stringify(result));
+    }
+    if(meshes.has(path)){
+      res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript':'application/octet-stream');
+      if(path.startsWith('geometry/'))res.setHeader('Cache-Control','public,max-age=31536000,immutable');
+      return res.end(meshes.get(path));
     }
     if(!assets.includes(path)) return fail(404);
     const body=await readFile(new URL(path,import.meta.url));
