@@ -351,7 +351,6 @@ function showOtherEstimate(input,prices){
   const sell=comparable && resale>recycling;
   const tie=comparable && resale===recycling;
   const proxy=scrap?.proxy;
-  byId("asking").hidden=true;
   if(comparison)byId("summary").textContent+=" · Compared with "+comparison;
   for(const id of ["resale","recycling"]){
     const card=byId(id),value=prices[id];
@@ -360,7 +359,7 @@ function showOtherEstimate(input,prices){
     card.querySelector("b").hidden=!better;
     card.querySelector("strong").textContent=value==null?"Unavailable":value<.01&&value>0?"< ₹0.01":money(value);
     card.querySelector("small").textContent=id==="resale"?
-      matches?"Median of "+matches+" local sales":benchmark?"Based on "+benchmark.count+" OLX asking prices":"Too few recent listings":
+      matches?"Median of "+matches+" local sales":benchmark?"Based on "+benchmark.count+" "+benchmark.source+" asking prices":"Too few recent listings":
       !scrap?"No recent rate":proxy?"Bulk estimate for one microSD card":scrap.source+" · per item";
   }
   byId("advice").textContent=!comparable?"Only one estimate is available":tie?"Ask for a firm quote":sell?"Consider resale":"Consider recycling";
@@ -424,8 +423,8 @@ async function showResult(){
   byId("resultMaterials").onclick=()=>openMaterials(input,prices.scrap);
   byId("math").open=false;
   const single=prices.sources?.filter(row=>row.type==="ask")??[];
-  byId("asking").hidden=!!prices.benchmark||!single.length||blocked||!!prices.matches;
-  byId("asking").textContent=single.length?"Listed on OLX for "+single.map(row=>money(row.low)).join(" and ")+". Fewer than three matching listings, so the resale calculation uses a sample.":"";
+
+  showBasis(input,prices,blocked,single);
   if(blocked){
     for(const card of document.querySelectorAll(".pair strong")) card.textContent="";
     byId("math").querySelector("p").textContent="";
@@ -455,7 +454,7 @@ async function showResult(){
     byId("reason").textContent=sell?item.check:item.recover;
     const source=prices.benchmark;
     const basis=prices.matches?"Median of "+prices.matches+" recent sales":
-      source?(source.type==="ask"?"Median of "+source.count+" OLX asking prices":source.source+" lists "+source.label+" at up to "+money(source.low))+". This already covers used devices":
+      source?(source.type==="ask"?"Median of "+source.count+" "+source.source+" asking prices":source.source+" lists "+source.label+" at up to "+money(source.low))+". This already covers used devices":
       (prices.approximate?"Category":"Model")+" sample price with an age adjustment";
     byId("math").querySelector("p").textContent=basis+". Value before condition adjustment is "+money(prices.reference)+". We deduct "+Math.round(100*(1-prices.adjustment))+"% for condition."+
       (input.notes?" Notes assessed by "+(prices.method||"offline rules")+" ("+prices.grade+").":"")+
@@ -2343,9 +2342,27 @@ else byId("theme").addEventListener("load",revealSite,{once:true});
 function money(value){
   return "₹"+value.toLocaleString("en-IN",{maximumFractionDigits:4});
 }
+// Closed ads are context only. They never enter the market index or resale median.
+const pastAds={
+  'Logitech M185':[200,'21 Jun 2024','https://techenclave.com/t/wireless-mice-apple-logitech-and-tecmac/269257'],
+  'Logitech K380':[1200,'10 Dec 2025','https://techenclave.com/t/logitech-k380-bluetooth-keyboard/407179']
+};
+function showBasis(input,prices,blocked,asks){
+  const panel=byId('priceBasis'),key=input.brand+' '+input.model;
+  const archive=pastAds[key];
+  const related=(prices.sources||[]).filter(r=>r.type==='openbox');
+  panel.open=false;
+  panel.hidden=blocked||!!prices.benchmark||!!prices.matches||input.kind==='other'||(!asks.length&&!archive&&!related.length);
+  if(panel.hidden)return;
+  panel.querySelector('summary').textContent=asks.length===1?'One asking price · '+money(asks[0].low):asks.length?'Two asking prices':'Why a sample estimate?';
+  panel.querySelector('p').textContent='We need three current used listings for a median. '+(related.length?'This open-box variant is shown separately.':archive?'Closed listings don’t count toward today’s estimate.':'The estimate uses a sample price adjusted for age.');
+  const rows=[...asks,...related];
+  if(archive)rows.push({type:'archive',source:'TechEnclave',date:archive[1],label:key,low:archive[0],high:archive[0],unit:'unit',url:archive[2]});
+  renderRates(byId('contextPrices'),rows);
+}
 function renderRates(target,rows){
   target.replaceChildren();
-  const labels={ceiling:"Buyback limit",ask:"Asking price",scrap:"Recycling",component:"Component",metal:"Metal"};
+  const labels={openbox:'Open box · comparison only',archive:'Closed ad',ceiling:"Buyback limit",ask:"Asking price",scrap:"Recycling",component:"Component",metal:"Metal"};
   for(const row of rows){
     const link=document.createElement("a");
     link.href=row.url;
@@ -2357,8 +2374,13 @@ function renderRates(target,rows){
     const number=document.createElement("strong");
     number.textContent=(row.type==="ceiling"?"Up to ":"")+money(row.low)+(row.high!==row.low?"–"+money(row.high):"")+(row.unit==="unit"?"":" / "+row.unit);
     const meta=document.createElement("small");
-    meta.textContent=labels[row.type]+" · "+row.source+(row.published?" · Rate on "+row.published:"")+" · Checked "+new Date(row.checked).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})+" ↗";
-    link.append(title,number,meta);
+    const tag=document.createElement("span");
+    tag.className="rateTag";
+    tag.textContent=labels[row.type]||'Reference';
+    const date=row.date||(row.published?'Rate on '+row.published:'Checked '+new Date(row.checked).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}));
+    meta.textContent=row.source+' · '+date+' ↗';
+    link.dataset.rate=row.type;
+    link.append(tag,title,number,meta);
     target.append(link);
   }
 }
@@ -2367,46 +2389,86 @@ for(const [id,item] of Object.entries(categories)) filter.add(new Option(item.na
 filter.add(new Option("Boards, chips and batteries","component"));
 filter.add(new Option("Metals","metal"));
 filter.add(new Option("All categories","all"));
-let marketRows=[];
+const sourceFilter=byId('sourceFilter'),rateStatus=byId('rateStatus');
+let marketRows=[],querySequence=0;
 function listRates(){
-  const rows=marketRows.filter(r=>filter.value==="all"||r.type===filter.value||r.kind.split(",").includes(filter.value));
-  rows.sort((a,b)=>Number(!a.brand)-Number(!b.brand)||a.label.localeCompare(b.label));
-  renderRates(byId("rateList"),rows);
-  if(!rows.length) byId("rateList").textContent="No recent prices available. Check again after the market price update.";
+  const rows=marketRows.filter(r=>filter.value==='all'||r.type===filter.value||r.kind.split(',').includes(filter.value));
+  const sources=[...new Set(rows.map(r=>r.source))].sort();
+  const prior=sourceFilter.value;
+  sourceFilter.replaceChildren(new Option('All sources',''),...sources.map(s=>new Option(s,s)));
+  if(sources.includes(prior))sourceFilter.value=prior;
+  const visible=rows.filter(r=>!sourceFilter.value||sourceFilter.value===r.source);
+  if(!byId('rateQuery').value.trim())visible.sort((a,b)=>Number(!a.brand)-Number(!b.brand)||a.label.localeCompare(b.label));
+  rateStatus.textContent=visible.length?visible.length+(visible.length===1?' price':' prices')+' · '+(sourceFilter.value||sources.length+(sources.length===1?' source':' sources')):'No matches. Try another category or search term.';
+  renderRates(byId('rateList'),visible);
+  byId('rateList').scrollTop=0;
 }
-let querySequence=0;
-filter.onchange=()=>{querySequence++;byId("rateQuery").value="";listRates()};
-byId("marketSearch").onsubmit=async event=>{
+let allPrices=[];
+const searchControls=byId('marketSearch').querySelectorAll('input,button');
+function guideReady(ready){
+  filter.disabled=sourceFilter.disabled=!ready;
+  for(const control of searchControls)control.disabled=!ready;
+}
+function browse(){
+  querySequence++;
+  byId('rateQuery').value='';
+  marketRows=allPrices;
+  sourceFilter.disabled=false;
+  sourceFilter.value='';
+  listRates();
+}
+filter.onchange=browse;
+sourceFilter.onchange=listRates;
+byId('rateQuery').oninput=event=>{if(!event.target.value)browse()};
+byId('marketSearch').onsubmit=async event=>{
   event.preventDefault();
-  const query=byId("rateQuery").value.trim();
+  const query=byId('rateQuery').value.trim();
+  if(!query)return browse();
   const sequence=++querySequence;
-  if(!query) return listRates();
-  filter.value="all";
-  byId("rateList").textContent="Searching across categories…";
+  filter.value='all';
+  sourceFilter.value='';
+  rateStatus.textContent='Searching across categories…';
+  byId('rateList').replaceChildren();
+  sourceFilter.disabled=true;
   try{
-    const response=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query})});
-    if(!response.ok) throw Error();
+    const response=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+    if(!response.ok)throw Error();
     const rows=await response.json();
-    if(sequence!==querySequence) return;
-    renderRates(byId("rateList"),rows);
-    const caption=document.createElement("p");
-    caption.textContent=rows.length?"Closest matches across all categories":"No indexed prices available.";
-    byId("rateList").prepend(caption);
-  }catch{if(sequence===querySequence) byId("rateList").textContent="Search unavailable. Browse by category instead."}
+    if(sequence!==querySequence)return;
+    marketRows=rows;
+    sourceFilter.disabled=false;
+    listRates();
+    if(!rows.length)rateStatus.textContent='No current listing for this model. Compare values to see a sample estimate.';
+    else if(rows.every(row=>row.type==='openbox'))rateStatus.textContent='Open-box comparison only · No current used listings';
+  }catch{if(sequence===querySequence)rateStatus.textContent='Search unavailable. Browse by category instead.'}
 };
 byId('closeRates').onclick=()=>byId('rates').close();
 byId('rates').onclose=()=>{querySequence++;byId('rateQuery').value=''};
-byId("openRates").onclick=async()=>{
+byId('openRates').onclick=async()=>{
   filter.value=kind.value;
-  byId("rateQuery").value="";
-  byId("rates").showModal();
-  byId("rateList").textContent="Loading market prices…";
+  sourceFilter.value='';
+  byId('rateQuery').value='';
+  if(!byId('rates').open)byId('rates').showModal();
+  rateStatus.textContent='Checking prices…';
+  byId('rateList').replaceChildren();
+  const request=++querySequence;
+  guideReady(false);
   try{
-    const response=await fetch("/api/market");
-    if(!response.ok) throw Error();
-    marketRows=await response.json();
-    if(!byId("rateQuery").value) listRates();
-  }catch{byId("rateList").textContent="Open the local Wealthora server to browse prices."}
+    const response=await fetch('/api/market',{signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error();
+    const rows=await response.json();
+    if(request!==querySequence||!byId('rates').open)return;
+    allPrices=rows;
+    browse();
+    guideReady(true);
+  }catch{
+    if(request!==querySequence||!byId('rates').open)return;
+    rateStatus.textContent='Prices unavailable. ';
+    const retry=document.createElement('button');
+    retry.textContent='Try again';
+    retry.onclick=()=>byId('openRates').click();
+    rateStatus.append(retry);
+  }
 };
 
 // Each opening reads the latest unexpired prices in the local index.

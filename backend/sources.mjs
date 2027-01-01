@@ -1,3 +1,4 @@
+import {exactAccessory,resaleFeeds} from './resale.mjs';
 import {otherFeeds} from './other-feeds.mjs';
 // Read public Indian prices. No user data enters these fixed source URLs.
 const phones=[["Apple", "iPhone 13", "apple-iphone-13-4-gb-128-gb"],
@@ -102,7 +103,7 @@ function asking(kind,brand,model,path,pattern){
       const title=card.match(/data-aut-id="itemTitle">([^<]+)/)?.[1]??'';
       const price=card.match(/data-aut-id="itemPrice">₹\s*([\d,]+)</)?.[1];
       const href=card.match(/href="(\/item\/[\w-]+)"/)?.[1];
-      if(!price||!href||!pattern.test(title)||/new|replica|copy|sealed|case only|fault|broken|combo|pair of|damaged|\+|\&/i.test(title)) continue;
+      if(!price||!href||!(pattern?pattern.test(title):exactAccessory(title,amount(price))?.model===model)||/new|replica|copy|sealed|case only|fault|broken|combo|pair of|damaged|\+|\&/i.test(title)) continue;
       rows.push(record(kind,'ask',brand+' '+model,amount(price),'unit',undefined,{brand,model,url:'https://www.olx.in'+href}));
     }
     return rows;
@@ -114,10 +115,10 @@ export const sources=[hakimi,bullion,mandi,...pages,
   asking('keyboard','Logitech','K120','computer-accessories_c1515/q-logitech-k120',/^(?:keyboard logitech k120|logitech k120(?: wired)?(?: usb)? keyboard(?: – good working condition)?)$/i),
   asking('keyboard','Keychron','K2','computer-accessories_c1515/q-keychron-k2',/^keychron k2 wireless mechanical keyboard(?: - mint condition)?$/i),
   asking('mouse','Dell','MS116','computer-accessories_c1515/q-dell-ms116',/^dell ms116 (?:original )?(?:wired )?(?:usb )?(?:optical )?mouse(?: – black| \(black\) dell wire mouse)?$/i),
-  asking('mouse','Logitech','M185','computer-accessories_c1515/q-logitech-m185',/^logitech m185(?: wireless)?(?: optical)? mouse$/i),
-  asking('power','Anker','PowerCore 20000','accessories_c1457/q-anker-powercore',/^anker powercore 20,?000(?: ?mah)?(?: power ?bank)?$/i),
+  asking('mouse','Logitech','M185','computer-accessories_c1515/q-logitech-m185'),
+  asking('power','Anker','PowerCore 20000','accessories_c1457/q-anker-powercore'),
   asking('power','Xiaomi','Mi 3i 10000 mAh','accessories_c1457/q-mi-powerbank',/^(?:xiaomi )?mi 3i power ?bank 10,?000\s*mah$/i),
-  asking('keyboard','Logitech','K380','computer-accessories_c1515/q-logitech-k380',/^logitech k380( multi-device| bluetooth| wireless| keyboard)*$/i),
+  asking('keyboard','Logitech','K380','computer-accessories_c1515/q-logitech-k380'),
   asking('earbuds','boAt','Airdopes 141','accessories_c1457/q-boat-airdopes-141',/^boat airdopes 141( tws| earbuds| wireless)*$/i)
 ];
 
@@ -164,4 +165,7 @@ export const retech={source:'ReTech India',url:'https://retechindia.in/',render:
 }};
 sources.unshift(retech);
 
-sources.push(...otherFeeds);
+sources.push(...otherFeeds,...resaleFeeds,
+  asking('mouse','Logitech','M185','computer-accessories_c1515/q-m185'),
+  asking('keyboard','Logitech','K380','computer-accessories_c1515/q-k380'),
+  asking('power','Anker','PowerCore 20000','accessories_c1457/q-anker-power-bank'));

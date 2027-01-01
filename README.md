@@ -10,6 +10,12 @@ Start each change on a fresh branch from main. Push the branch and open a pull r
 
 The OLX feed reader requires curl on the refresh machine. Run `node tools/check-olx.mjs` to test three public listing pages without writing prices. Add `--all` to check all configured OLX feeds. A page with no matching items cannot replace previous prices. A failed request never extends a price’s lifetime.
 
+## Indian accessory prices
+
+Run `node backend/refresh.mjs --accessories --force` for the M185, K380 and PowerCore OLX searches, TechEnclave guides and Sparexo reference. This updates the local database only. Use the category and source filters in the price guide to inspect the rows.
+
+Only live TechEnclave asking prices with matching models or supported accessory specifications can contribute to the resale median. The guide also shows a few devices outside the quotation catalogue. OLX listings are counted once by listing ID across searches. Three distinct exact matches are required for a used-price median. The two closed TechEnclave ads appear as dated examples in device results only. The Sparexo Series 3 open-box price is a separate reference and expires at the earlier of the offer deadline or two days after retrieval. These examples never replace a used-device quote.
+
 ## Choosing a route
 
 The main comparison starts with a device and its condition. Explore parts opens the same journey with recovery selected. Step 2 carries the highlighted estimate through to Step 3. Phone resale shows phone buyers. Accessory resale provides a message to copy because the directory has no verified accessory resale outlets. Recycling shows drop-offs. Parts recovery separates buyer enquiries from drop-off options. Switching routes rebuilds the checklist. Returning to the same route keeps progress. The app never sends a buyer message.
