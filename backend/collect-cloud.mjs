@@ -1,23 +1,28 @@
 import {writeFileSync} from 'node:fs';
-import {chromium} from 'playwright-core';
-import {collect} from './resale-sync.mjs';
+import {endpoint} from './cloud-auth.mjs';
 import {decodeBatch} from './resale-batch.mjs';
 
-// Public pages only. Stop on an access challenge or redirect.
-const browser=await chromium.launch({channel:'chrome',headless:true});
-try{
-  const page=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'});
-  await page.route('**/*',route=>{
-    const request=route.request();
-    if(request.resourceType()!=='document'||request.redirectedFrom())return route.abort();
-    return route.continue();
+export async function fetchCloud(request=fetch,env=process.env){
+  const url=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  url.searchParams.set('audience',endpoint);
+  const auth=await request(url,{
+    headers:{Authorization:'Bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},
+    redirect:'error',signal:AbortSignal.timeout(10000)
   });
-  const batch=await collect(async feed=>{
-    const response=await page.goto(feed.url,{waitUntil:'domcontentloaded',timeout:18000});
-    if(!response.ok())throw Error('HTTP '+response.status());
-    if(response.url()!==feed.url||!response.headers()['content-type']?.includes('text/html'))throw Error('Unexpected page');
-    return response.text();
+  if(!auth.ok)throw Error('GitHub identity unavailable: '+auth.status);
+  const {value}=await auth.json();
+  if(!value)throw Error('Missing GitHub identity');
+  const response=await request(endpoint,{
+    method:'POST',headers:{Authorization:'Bearer '+value},
+    redirect:'error',signal:AbortSignal.timeout(75000)
   });
-  for(const {feed,rows} of decodeBatch(batch))console.log(feed.source,rows.length,rows[0].label,rows[0].low);
+  if(!response.ok)throw Error('Public collector HTTP '+response.status+'. Existing prices keep their original expiry.');
+  const batch=await response.text();
+  decodeBatch(batch);
+  return batch;
+}
+
+if(import.meta.main){
+  const batch=await fetchCloud();
   writeFileSync('resale.json',batch,{flag:'wx'});
-}finally{await browser.close()}
+}

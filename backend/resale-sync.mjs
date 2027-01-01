@@ -4,9 +4,9 @@ import {resaleFeeds,resaleRow} from './resale.mjs';
 import {readResale} from './resale-reader.mjs';
 import {compact,decodeBatch} from './resale-batch.mjs';
 
-export async function collect(read=readResale,pause=delay){
+export async function collect(read=readResale,pause=delay,feeds=resaleFeeds){
   const groups=[],blocked=new Set();
-  for(const feed of resaleFeeds){
+  for(const feed of feeds){
     if(blocked.has(feed.source))continue;
     try{
       const matches=feed.parse(await read(feed));
