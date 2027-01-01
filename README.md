@@ -16,6 +16,16 @@ Run `node backend/refresh.mjs --accessories --force` for the M185, K380 and Powe
 
 Only live TechEnclave asking prices with matching models or supported accessory specifications can contribute to the resale median. The guide also shows a few devices outside the quotation catalogue. OLX listings are counted once by listing ID across searches. Three distinct exact matches are required for a used-price median. The two closed TechEnclave ads appear as dated examples in device results only. The Sparexo Series 3 open-box price is a separate reference and expires at the earlier of the offer deadline or two days after retrieval. These examples never replace a used-device quote.
 
+### Scheduled resale collection
+
+TechEnclave and Sparexo returned HTTP 403 from GitHub's hosted machines. A signed-in Mac can read these public pages twice daily and send only matched public listing fields to the existing GitHub workflow. The Mac needs Node 24.2+ and a GitHub CLI login with permission to run workflows for Beezsy-del/wealthora. The Supabase write key stays in GitHub. Workflow inputs and prices are public. Never send customer data.
+
+- Run `node backend/resale-sync.mjs` to check both sources locally without sending anything.
+- After approval and merge, run `node tools/resale-schedule.mjs --install` once on the Mac from the updated main branch. This starts collection immediately and at 08:05 and 20:05 local time. The site can be closed. Repeat installation after changing the reader, as it uses a standalone copy under ~/Library/Application Support/Wealthora/resale.
+- The Mac needs an active login, internet and GitHub access. Missed sleep intervals run on wake. Check `~/Library/Logs/com.wealthora.resale.log` and GitHub Actions for results. Use `node tools/resale-schedule.mjs --remove` to stop it.
+- GitHub validates the feed, device, amount and time, builds the vectors and publishes only from main. Empty feeds keep their previous expiry. The regular workflow warns when either source has no new price for 30 hours. A missing match can also mean no current offers.
+- For a test on a pushed fix branch, `node backend/resale-sync.mjs --verify-branch` sends fresh public matches to that branch with database writes disabled.
+
 ## Choosing a route
 
 The main comparison starts with a device and its condition. Explore parts opens the same journey with recovery selected. Step 2 carries the highlighted estimate through to Step 3. Phone resale shows phone buyers. Accessory resale provides a message to copy because the directory has no verified accessory resale outlets. Recycling shows drop-offs. Parts recovery separates buyer enquiries from drop-off options. Switching routes rebuilds the checklist. Returning to the same route keeps progress. The app never sends a buyer message.
@@ -118,7 +128,7 @@ Download the [used device ZIP](https://www.kaggle.com/datasets/ahsan81/used-hand
 
 ## Hosting boundary
 
-The Vercel build publishes only the assets listed in tools/build.mjs. The deployed API reads 384-dimensional price vectors from Supabase and caches them in read-only SQLite for up to 15 minutes. On connection failure it keeps the last working cache or loads the bundled public snapshot. The X-Market-Source header identifies the source. GitHub Actions checks public pages twice daily. Each successful feed replaces its old rows in one transaction. Failed feeds expire normally.
+The Vercel build publishes only the assets listed in tools/build.mjs. The deployed API reads 384-dimensional price vectors from Supabase and caches them in read-only SQLite for up to 15 minutes. On connection failure it keeps the last working cache or loads the bundled public snapshot. The X-Market-Source header identifies the source. GitHub Actions checks most public pages twice daily. TechEnclave and Sparexo use the separate collector described above. Each successful feed replaces its old rows in one transaction. Failed feeds expire normally.
 
 For a separate deployment, apply the migration in supabase/migrations after replacing WRITE_DIGEST with a SHA-256 digest of a fresh high-entropy token. Save the original token only as the GitHub Actions secret MARKET_WRITE_TOKEN. Set MARKET_URL and MARKET_KEY to the project URL and publishable key in both Actions variables and Vercel production settings. The web server has no publishing token. Supabase stores public prices only. Prices expire using the same checks as the local site. Run `node backend/export-market.mjs` after refreshing to generate backend/prices.json.gz. This excludes private imports, history and logs. Never commit the working SQLite files or customer data. This is a demonstration, not a collection or payment service.
 

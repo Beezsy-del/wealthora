@@ -1,3 +1,5 @@
+import {readResale} from './resale-reader.mjs';
+import {resaleFeeds} from './resale.mjs';
 import {appendFileSync} from 'node:fs';
 import {readOlx} from './olx.mjs';
 import {sources} from './sources.mjs';
@@ -6,6 +8,7 @@ import {indexPage} from './market.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 
 async function readPage(feed){
+  if(resaleFeeds.includes(feed))return readResale(feed);
   if(feed.source==='OLX India')return readOlx(feed.url);
   if(!feed.render){
     const response=await fetch(feed.url,{redirect:"error",signal:AbortSignal.timeout(18000)});
@@ -31,6 +34,7 @@ async function readPage(feed){
 const db=openStore();
 let count=0,olxAttempts=0,olxFeeds=0,olxPrices=0;
 for(const feed of sources){
+  if(process.env.GITHUB_ACTIONS&&resaleFeeds.includes(feed))continue;
   if(process.argv.includes('--accessories')&&!/techenclave[.]com|sparexo[.]com|q-(?:logitech-)?(?:m185|k380)$|q-anker-power/.test(feed.url))continue;
   if(process.argv.includes('--recovery') && !feed.render && !feed.url.includes('s24-ultra') && !feed.url.includes('ibjarates') && !feed.url.includes('hakimieco'))continue;
   if(process.argv.includes("--other") && !feed.tech && !feed.render)continue;
