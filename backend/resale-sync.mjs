@@ -22,7 +22,7 @@ export async function collect(read=readResale,pause=delay,feeds=resaleFeeds,dead
       if(unique.size)groups.push({url:feed.url,checked:Date.now(),prices:[...unique.values()]});
     }catch(error){
       console.warn(feed.url,error.message);
-      if(/^HTTP (403|429)/.test(error.message))blocked.add(feed.source);
+      if(/^HTTP (401|403|429)/.test(error.message))blocked.add(feed.source);
     }
   }
   // Leave room for the second site. Never publish a truncated feed.

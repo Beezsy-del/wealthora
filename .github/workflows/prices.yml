@@ -110,3 +110,9 @@ jobs:
           MARKET_URL: ${{ vars.MARKET_URL }}
           MARKET_KEY: ${{ vars.MARKET_KEY }}
         run: node backend/check-resale-age.mjs
+      - name: Verify this cloud run's TechEnclave prices in Supabase
+        if: github.ref == 'refs/heads/main' && !inputs.dry_run && !inputs.resale && (inputs.cloud || github.event.schedule == '41 1,13 * * *')
+        env:
+          MARKET_URL: ${{ vars.MARKET_URL }}
+          MARKET_KEY: ${{ vars.MARKET_KEY }}
+        run: node backend/verify-tech.mjs
