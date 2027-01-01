@@ -18,6 +18,8 @@ Only live TechEnclave asking prices with matching models or supported accessory 
 
 ### Scheduled resale collection
 
+TechEnclave currently refuses unsigned hosted requests. See [cloud identity and verification](docs/techenclave.md) for setup, limits and the separate Supabase check. A successful Sparexo refresh does not establish TechEnclave access.
+
 The cloud schedule runs at 07:11 and 19:11 India time (01:41 and 13:41 UTC). GitHub Actions may start late. Once deployed, the schedule runs with the laptop off. It uses standard [GitHub Actions runners](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) in this public repository and the existing [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) within its limits for personal, non-commercial use. GitHub can [disable schedules after 60 days of inactivity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
 
 GitHub-hosted machines received HTTP 403 from both sources. The cloud job asks Wealthora's Vercel function in Mumbai to read only the ten configured public pages. The function verifies a short-lived GitHub identity for this repository's main price workflow. It accepts no source URL or credentials from a visitor. The domain in backend/cloud-auth.mjs and repository identifiers must match the production project. Only the separate GitHub publishing job has the Supabase write token.
