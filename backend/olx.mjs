@@ -15,7 +15,8 @@ export async function readOlx(url,request=run){
       '--connect-timeout','6','--max-time','18','--write-out','\\n%{http_code}',target.href],
       {encoding:'utf8',timeout:21000,maxBuffer:6*1024*1024});
   }catch(error){
-    throw Error('OLX transport failed ('+(error.code??'timeout')+')');
+    if(error.code===28||error.killed)throw Error('OLX transport timeout');
+    throw Error('OLX transport failed ('+(error.code??'unknown')+')');
   }
   const split=result.stdout.lastIndexOf('\n');
   const status=result.stdout.slice(split+1);
