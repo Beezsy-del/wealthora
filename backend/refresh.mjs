@@ -1,9 +1,11 @@
+import {readOlx} from './olx.mjs';
 import {sources} from './sources.mjs';
 import {openStore} from './store.mjs';
 import {indexPage} from './market.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 
 async function readPage(feed){
+  if(feed.source==='OLX India')return readOlx(feed.url);
   if(!feed.render){
     const response=await fetch(feed.url,{redirect:"error",signal:AbortSignal.timeout(18000)});
     if(!response.ok) throw Error('HTTP '+response.status);

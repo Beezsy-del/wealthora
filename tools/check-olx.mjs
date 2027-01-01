@@ -1,15 +1,19 @@
-// One public feed, no publishing credentials, no listing content in logs.
+// Read-only check of the production parser and transport. No database writes.
 import {sources} from '../backend/sources.mjs';
-import {execFileSync} from 'node:child_process';
-const feed=sources.find(f=>f.source==='OLX India');
-const start=Date.now();
-try {
-  const response=await fetch(feed.url,{redirect:'error',signal:AbortSignal.timeout(22000)});
-  console.log('HTTP',response.status,'headers after',Date.now()-start,'ms');
-  if(response.ok)console.log('Matches',feed.parse(await response.text()).length);
-}catch(error){
-  console.warn(error.name,error.cause?.code||error.message,Date.now()-start);
+import {readOlx} from '../backend/olx.mjs';
+import {setTimeout as delay} from 'node:timers/promises';
+const feeds=sources.filter(f=>f.source==='OLX India');
+const sample=[feeds[0],feeds.find(f=>f.url.includes('k120')),feeds.find(f=>f.tech)];
+let results=0;
+for(const feed of process.argv.includes('--all')?feeds:sample){
+  const start=Date.now();
   try{
-    execFileSync('curl',['--silent','--show-error','--max-time','25','-o','/dev/null','-w','DNS %{time_namelookup} connect %{time_connect} TLS %{time_appconnect} first byte %{time_starttransfer} HTTP %{http_code} total %{time_total}\\n',feed.url],{stdio:'inherit'});
-  }catch{console.log('OLX unreachable from this runner')}
+    const html=await readOlx(feed.url);
+    const rows=feed.parse(html);
+    console.log(feed.url.split('/').pop(),Date.now()-start,'ms',rows.length,'prices');
+    if(rows.length)results++;
+  }catch(error){console.warn(feed.url,error.message)}
+  await delay(600);
 }
+console.log('Feeds returning comparable prices',results);
+if(!results)process.exitCode=1;
