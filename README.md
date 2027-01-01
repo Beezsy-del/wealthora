@@ -116,7 +116,7 @@ The browser posts only the device fields to `/api/quote`. A typical request is
 - A battery warning, a damaged power bank or an unsafe classification stops pricing. This is a precaution. Text detection can miss hazards or flag harmless notes. Follow [battery handling guidance](https://www.epa.gov/recycle/used-lithium-ion-batteries) and contact a qualified recycler. Check the [Indian battery portal](https://eprbattery.cpcb.gov.in/) and [e-waste portal](https://eprewaste.cpcb.gov.in/). The [guide to keyboards and mice](https://recycleyourelectricals.org.uk/how-to-recycle-electronics/what-electronics-can-be-recycled/recycle-gaming-equipment/) gives reuse examples.
 - For supported categories the server takes the median of up to 51 recent matching sales when it has at least 3. It matches the brand, model and category within 3 months of age and 30 days of sale.
 - Outside Other tech, without enough sales or public price evidence it uses the sample price in pricing.js or a category default. Accessories use sample yearly depreciation. Phones mix 80% of the sample age rule with 20% of a learned trend. The phone model was trained on normalized scores from 91 to 1,094 days of use. Price tiers and converting score differences to multipliers are demo assumptions. After year three the model contribution decays at the same annual rate as the sample rule.
-- Minor wear takes 15% off. Major faults take 80% off. Selecting Damaged takes at least 70% off. Only the largest deduction applies. These percentages are assumptions. The language model classifies notes and cannot generate a price.
+- Cosmetic wear takes 15% off, wear affecting use 30%, control or audio faults 50%, missing essential parts 65%, and severe damage 80%. Selecting Damaged takes at least 70% off. Only the largest deduction applies. These percentages are assumptions. The language model classifies notes and cannot generate a price.
 - The recovery example sums grams times rupees per gram, then assumes 80% recovery and deducts 40% for costs. The homepage tour explains the checks that affect resale and recovery without assigning prices to individual phone parts. Weights, costs and default rates are illustrative. The [metal dataset](https://www.kaggle.com/datasets/abhaynb/precious-metal-content-in-e-waste) had conflicting rows for the same item. The [electronics listings](https://www.kaggle.com/datasets/manishkc06/electronics-product-pricing-dataset) mix conditions and currencies. Neither was used as verified Indian market data.
 
 ## Bringing in real observations
@@ -157,3 +157,21 @@ c++ -std=c++17 -O3 tools/sculpt.cpp -o /tmp/wealthora-sculpt
 /tmp/wealthora-sculpt > /tmp/wealthora-shells.js && cp /tmp/wealthora-shells.js sculpts.js
 npm test
 ```
+
+
+## Indian asking price model
+
+The scheduled collector also searches OLX India for 17 phones at their reference capacities. Migration 002 saves the latest daily price per hashed OLX listing ID in India time. The private history excludes free text. The separate verified sales table starts empty and requires independent evidence before import. The public quote service reads live offers and the reviewed model snapshot. It cannot write sales or retrain from visitor inputs.
+
+To rebuild from fresh local records and the current public Supabase feed, use Node 24 and uv. The raw extract and native model stay under the ignored imports directory.
+
+```sh
+mkdir -p imports
+node backend/training-rows.mjs > imports/asks.json
+uv run --with catboost==1.2.10 --python 3.12 python backend/train-asking.py
+npm test
+```
+
+Training uses distinct listing IDs, at least five per product group. The test set reserves about one in five ads within each group by hashed ID. It measures unseen ads for known products in the same period. It cannot measure future prices or completed transactions. Other tech groups may span different brands. The model has no reliable age or condition labels.
+
+Compare the model and median errors in backend/asking-model.json before publishing. The final fit uses all eligible ads and stores one prediction for each supported combination. Keep a copy of the report in private.asking_models under a unique version. Predictions expire after 30 days and need at least five matching current asks. A moderate confidence label requires five listings, a check within 24 hours and an upper quartile no more than 1.6 times the lower quartile. This label describes listing evidence only.

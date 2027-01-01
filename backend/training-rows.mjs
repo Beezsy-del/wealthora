@@ -12,9 +12,12 @@ export function trainingRows(items,now=Date.now()){
     if(!id||seen.has(id)||r.source!=='OLX India'||r.type!=='ask'||r.unit!=='unit'||!Number.isSafeInteger(r.low)||
        !(r.low>0&&r.low<1000000)||r.high!==r.low||!(now-r.checked>=0&&now-r.checked<48*3600000))continue;
     if(r.kind==='other'){
-      if(!pricing.otherKey(r.label)&&!r.tech)continue;
+      if(!Object.hasOwn(pricing.otherNames,r.tech)||r.brand)continue;
       try{if(pricing.otherSpec(r.tech,r.spec)!==r.spec)continue}catch{continue}
-    }else if(!Object.hasOwn(pricing.categories[r.kind]?.models[r.brand]||{},r.model))continue;
+    }else if(!Object.hasOwn(pricing.categories,r.kind)||
+      !Object.hasOwn(pricing.categories[r.kind].models,r.brand)||
+      !Object.hasOwn(pricing.categories[r.kind].models[r.brand],r.model)||
+      (r.kind==='phone'&&![128,256].includes(r.storage)))continue;
     seen.add(id);
     rows.push({id:createHash('sha256').update(id).digest('hex').slice(0,24),kind:r.kind,
       brand:r.brand||'',model:r.tech||r.model,spec:r.spec||String(r.storage||''),inr:r.low,checked:r.checked});

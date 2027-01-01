@@ -78,19 +78,22 @@ function hazard(input) {
 // independent of the model trained on ungraded public ads.
 function assessNotes(raw=''){
   const text=raw.toLowerCase().replace(/[’']/g,"'").replace(/-/g,' ')
-    .replace(/\b(?:no|without|not|never) (?:any |visible )?(?:broken|cracked|damaged|scratches?|scuffs?|dents?|cracks?|damage|faults?|issues?|stick drift|double clicks?)(?:(?: or | and |, )(?:scratches|scuffs|dents|cracks|damage))?\b/g,' ')
+    .replace(/\b(?:no|without) (?:missing (?:parts?|keys?|earbuds?)|sticky (?:keys?|buttons?)|loose (?:ports?|cables?)|battery drain|cracked (?:screen|display))\b/g,' ')
+    .replace(/\b(?:no|without|not|never) (?:any |visible )?(?:broken|cracked|damaged|scratch(?:es)?|scuffs?|dents?|cracks?|damage|faults?|issues?|stick drift|double clicks?)(?:(?: or | and |, )(?:scratches|scuffs|dents|cracks|damage))?\b/g,' ')
     .replace(/\b(?:missing (?:the )?(?:original )?(?:box|packaging|invoice|bill)|(?:box|packaging|invoice|bill) (?:is )?missing|nothing missing)\b/g,' ');
   const result=(grade,signal,label,factor)=>({grade,signal,label,factor});
-  if(/\b(?:dead|broken|shattered|crack\w*|won'?t (?:turn on|charge|start)|not (?:working|charging|turning on|powering on)|doesn'?t (?:work|charge|start)|no power|water damage|liquid damage|fails? to (?:charge|start))\b|काम नहीं|kaam nahi/.test(text))
+  if(/\b(?:dead|broken|shattered|crack\w*|won'?t (?:turn on|charge|start)|not (?:working|charging|turning on|powering on)|doesn'?t (?:work|charge|start)|no power|water damage|liquid damage|fails? to (?:charge|start))\b|काम नहीं|kaam nahi|doesn'?t power on|won'?t switch on|no display/.test(text))
     return result('major','broken','Major damage',.2);
+  if(/missing (?:a |one |left |right )?(?:earbud|bud|receiver|dongle|charging case|case|essential part)|(?:earbud|bud|receiver|dongle|case) (?:is )?missing|only one (?:earbud|bud)/.test(text))
+    return result('major','missing essential part','Missing essential part',.35);
+  if(/(?:earbud|bud|speaker|side).{0,15}(?:silent|no sound)|no (?:sound|audio)|silent earbud/.test(text))
+    return result('major','silent earbud','Audio failure',.5);
   if(/(?:keys?|space ?bar|buttons?|switch|click|screen).{0,28}(?:fail|unresponsive|intermittent|stop|not respond|doesn.t respond|won.t respond)|unresponsive|double click|stick drift|intermittent fault|disconnects/.test(text))
     return result('major','keys sometimes fail','Control or connection fault',.5);
-  if(/missing (?:a |one |left |right )?(?:earbud|bud|receiver|dongle|charging case|case)|(?:earbud|bud|receiver|dongle|case) (?:is )?missing|only one (?:earbud|bud)/.test(text))
-    return result('major','missing receiver','Missing essential part',.35);
-  if(/loose|muffled|sticky|bent|missing (?:keycap|cable|charger)|weak battery|battery drain|wears out|worn battery/.test(text))
+  if(/loose|muffled|sticky|keys? stick|buttons? stick|bent|missing (?:keycap|cable|charger)|weak battery|battery drain|wears out|worn battery/.test(text))
     return result('minor','loose port','Wear affecting use',.7);
   if(/missing/.test(text))return result('major','broken','Missing part',.2);
-  if(/scratch|scuff|dent|cosmetic|खरोंच/.test(text))return result('minor','scratches','Cosmetic wear',.85);
+  if(/scratch|scuff|\bdents?\b|cosmetic|खरोंच/.test(text))return result('minor','scratches','Cosmetic wear',.85);
   if(raw.trim() && !text.replace(/\b(?:works?|working|fine|perfectly|good|condition|clean|like new|all|ok|and|or|is|but|no box)\b|[.,\s]/g,''))
     return result('clean','clean','No reported damage',1);
   return result('unknown','',raw.trim()?'Unclear fault. Choose a matching fault below.':'',1);
@@ -130,7 +133,7 @@ function quote(input, {curves,rates=sampleRates,market,benchmark,scrap,grade=gra
   const recycling=scrap ? Math.round((scrap.low+scrap.high)/2) : recovery;
   return {resale,recycling,recyclingBasis:scrap?"per item":"material example",recovery,reference,adjustment,materials,trained,grade,approximate:!listed};
 }
-if(typeof module!=="undefined") module.exports={assessNotes,privateQuote,boardReference,boardSettlement,otherKey,otherOptions,otherSpec,categories,sampleRates,quote,hazard,gradeNotes};
+if(typeof module!=="undefined") module.exports={otherNames,assessNotes,privateQuote,boardReference,boardSettlement,otherKey,otherOptions,otherSpec,categories,sampleRates,quote,hazard,gradeNotes};
 
 // Board only. The mass references below describe product classes, never a model assay.
 // Smartphone medians (section 3.3), Basel computing equipment guidance (table 5).

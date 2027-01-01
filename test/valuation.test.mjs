@@ -9,7 +9,7 @@ import pricing from '../pricing.js';
 
 const input={kind:'phone',brand:'Apple',model:'iPhone 14',age:2,condition:'Working'};
 test('Private labels preserve fault discounts through the API',async()=>{
-  for(const [notes,expected] of [['no scratches or dents',1],['missing box',1],['space bar unresponsive',.5],
+  for(const [notes,expected] of [['no scratches or dents',1],['missing box',1],['no missing parts',1],['two keys stick',.7],['left earbud is silent',.5],['space bar unresponsive',.5],
     ['no scratches but cracked screen',.2],['double clicks',.5],['loose port',.7],['stick drift',.5],
     ['missing left earbud',.35],['scratches',.85],['kaam nahi karta',.2],['काम नहीं करता',.2]]){
     const request=pricing.privateQuote({...input,notes});
